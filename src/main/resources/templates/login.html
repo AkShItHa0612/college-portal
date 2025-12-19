@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login | MRU Portal</title>
+    <meta charset="UTF-8">
+
+    <style>
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+        }
+        body{
+            min-height:100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color:#111827;
+            /* sunset + neon gradient */
+            background:
+                radial-gradient(circle at 0 0, rgba(244,114,182,0.35), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(45,212,191,0.4), transparent 55%),
+                linear-gradient(135deg,#fff7ed,#fef2ff,#eef2ff);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+            overflow:hidden;
+        }
+
+        /* floating blobs */
+        .blob{
+            position:fixed;
+            border-radius:50%;
+            filter:blur(45px);
+            opacity:0.5;
+            z-index:-1;
+        }
+        .blob.one{
+            width:220px;height:220px;
+            background:#f97316;
+            top:-60px;left:-40px;
+            animation: float1 16s infinite alternate ease-in-out;
+        }
+        .blob.two{
+            width:260px;height:260px;
+            background:#a855f7;
+            bottom:-100px;right:-40px;
+            animation: float2 18s infinite alternate ease-in-out;
+        }
+        .blob.three{
+            width:180px;height:180px;
+            background:#22c55e;
+            top:50%;left:60%;
+            animation: float3 22s infinite alternate ease-in-out;
+        }
+
+        @keyframes float1{
+            0%{transform:translate(0,0);}
+            100%{transform:translate(40px,60px);}
+        }
+        @keyframes float2{
+            0%{transform:translate(0,0);}
+            100%{transform:translate(-40px,-40px);}
+        }
+        @keyframes float3{
+            0%{transform:translate(0,0);}
+            100%{transform:translate(-30px,40px);}
+        }
+
+        .login-wrapper{
+            max-width:980px;
+            width:100%;
+            display:grid;
+            grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
+            gap:30px;
+            align-items:stretch;
+        }
+
+        /* left side – text / illustration vibe */
+        .login-left{
+            padding:30px 26px;
+            border-radius:26px;
+            background:linear-gradient(135deg,#f97316,#fb7185,#a855f7);
+            color:white;
+            position:relative;
+            overflow:hidden;
+            box-shadow:0 18px 45px rgba(148,27,87,0.45);
+        }
+        .login-left::after{
+            content:"";
+            position:absolute;
+            inset:0;
+            background:radial-gradient(circle at 10% 0%,rgba(254,249,195,0.4),transparent 55%);
+            opacity:.8;
+            pointer-events:none;
+        }
+        .left-inner{
+            position:relative;
+            z-index:1;
+            height:100%;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+        }
+        .portal-tag{
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            padding:5px 10px;
+            border-radius:999px;
+            background:rgba(15,23,42,0.18);
+            font-size:12px;
+            backdrop-filter:blur(6px);
+        }
+        .portal-tag span.dot{
+            width:8px;height:8px;
+            border-radius:50%;
+            background:#22c55e;
+        }
+        .left-title{
+            margin-top:30px;
+        }
+        .left-title h1{
+            font-size:30px;
+            line-height:1.2;
+            margin-bottom:10px;
+        }
+        .left-title p{
+            font-size:14px;
+            opacity:.95;
+        }
+        .left-highlight{
+            margin-top:28px;
+            font-size:13px;
+        }
+        .left-highlight ul{
+            margin-top:8px;
+            list-style:none;
+        }
+        .left-highlight li{
+            margin:4px 0;
+        }
+        .left-highlight li::before{
+            content:"• ";
+            color:#fefce8;
+        }
+        .left-footer{
+            margin-top:26px;
+            font-size:12px;
+            opacity:.9;
+        }
+
+        /* right – glass card */
+        .login-right{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .login-card{
+            width:100%;
+            max-width:420px;
+            background:rgba(255,255,255,0.9);
+            border-radius:24px;
+            padding:26px 26px 28px;
+            box-shadow:
+                0 18px 35px rgba(15,23,42,0.18),
+                0 0 0 1px rgba(148,163,184,0.30);
+            backdrop-filter:blur(14px);
+        }
+        .login-header{
+            margin-bottom:18px;
+        }
+        .login-header h2{
+            margin:0;
+            font-size:22px;
+            color:#111827;
+        }
+        .login-header p{
+            margin-top:5px;
+            font-size:13px;
+            color:#6b7280;
+        }
+
+        .alert{
+            padding:10px 12px;
+            border-radius:10px;
+            font-size:13px;
+            margin-bottom:12px;
+        }
+        .alert.error{
+            background:#fef2f2;
+            color:#b91c1c;
+            border:1px solid #fecaca;
+        }
+        .alert.success{
+            background:#ecfdf5;
+            color:#166534;
+            border:1px solid #bbf7d0;
+        }
+
+        .form-group{
+            margin-bottom:16px;
+        }
+        label{
+            display:block;
+            font-size:13px;
+            margin-bottom:5px;
+            color:#374151;
+        }
+        .input-wrapper{
+            position:relative;
+        }
+        input[type="email"],
+        input[type="password"]{
+            width:100%;
+            padding:10px 11px;
+            border-radius:10px;
+            border:1px solid #d1d5db;
+            font-size:14px;
+            outline:none;
+            background:rgba(249,250,251,0.9);
+            transition:border-color .2s, box-shadow .2s, background .2s;
+        }
+        input[type="email"]:focus,
+        input[type="password"]:focus{
+            border-color:#fb923c;
+            box-shadow:0 0 0 1px rgba(248,113,113,0.35);
+            background:#ffffff;
+        }
+
+        .toggle-password{
+            position:absolute;
+            right:10px;
+            top:50%;
+            transform:translateY(-50%);
+            font-size:12px;
+            color:#9ca3af;
+            cursor:pointer;
+            user-select:none;
+        }
+
+        .extras{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin:6px 0 14px;
+            font-size:12px;
+            color:#6b7280;
+        }
+        .extras input[type="checkbox"]{
+            margin-right:4px;
+        }
+        .extras a{
+            color:#ea580c;
+            text-decoration:none;
+        }
+        .extras a:hover{
+            text-decoration:underline;
+        }
+
+        .login-btn{
+            width:100%;
+            border:none;
+            border-radius:999px;
+            padding:10px 0;
+            background:linear-gradient(135deg,#f97316,#fb7185);
+            color:white;
+            font-weight:600;
+            font-size:14px;
+            cursor:pointer;
+            box-shadow:0 8px 18px rgba(248,113,113,0.55);
+            transition:transform .18s, box-shadow .18s, filter .18s;
+        }
+        .login-btn:hover{
+            transform:translateY(-1px);
+            box-shadow:0 12px 26px rgba(248,113,113,0.6);
+            filter:brightness(1.02);
+        }
+
+        .divider{
+            margin:16px 0 12px;
+            text-align:center;
+            font-size:11px;
+            color:#9ca3af;
+            position:relative;
+        }
+        .divider::before,
+        .divider::after{
+            content:"";
+            position:absolute;
+            top:50%;
+            width:35%;
+            height:1px;
+            background:#e5e7eb;
+        }
+        .divider::before{left:0;}
+        .divider::after{right:0;}
+
+        .back-home{
+            text-align:center;
+            font-size:12px;
+            margin-top:8px;
+        }
+        .back-home a{
+            color:#6d28d9;
+            text-decoration:none;
+            font-weight:500;
+        }
+        .back-home a:hover{
+            text-decoration:underline;
+        }
+
+        @media(max-width:860px){
+            .login-wrapper{
+                grid-template-columns:1fr;
+            }
+            .login-left{
+                display:none; /* keep page light on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="blob one"></div>
+<div class="blob two"></div>
+<div class="blob three"></div>
+
+<div class="login-wrapper">
+
+    <!-- LEFT PANEL -->
+    <div class="login-left">
+        <div class="left-inner">
+            <div>
+                <div class="portal-tag">
+                    <span class="dot"></span>
+                    <span>MRU Digital Campus Portal</span>
+                </div>
+
+                <div class="left-title">
+                    <h1>Welcome back, Scholar ✨</h1>
+                    <p>
+                        Sign in once and access your timetable, exams, results, attendance and more
+                        with a single unified university login.
+                    </p>
+                </div>
+
+                <div class="left-highlight">
+                    <strong>Why use the portal?</strong>
+                    <ul>
+                        <li>Instant access to student / faculty dashboards.</li>
+                        <li>Stay updated with exam schedules & notifications.</li>
+                        <li>Track attendance, assignments and results in one place.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="left-footer">
+                Tip: Use your **university registered email** & password set by admin.  
+                For any login issues, contact the Examination / IT cell.
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL (FORM) -->
+    <div class="login-right">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>Login to MRU Portal</h2>
+                <p>Use your university email ID and password to continue.</p>
+            </div>
+
+            <!-- Spring Security error & logout messages -->
+            <div th:if="${param.error}" class="alert error">
+                Invalid email or password. Please try again.
+            </div>
+            <div th:if="${param.logout}" class="alert success">
+                You have been logged out successfully.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="email">University Email</label>
+                    <input id="email" type="email" name="email"
+                           placeholder="e.g. student@mru.ac.in" required/>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input id="password" type="password" name="password"
+                               placeholder="Enter your password" required/>
+                        <span class="toggle-password" onclick="togglePassword()">Show</span>
+                    </div>
+                </div>
+
+                <div class="extras">
+                    <label>
+                        <input type="checkbox" />
+                        Keep me signed in
+                    </label>
+                    <a href="#">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    Sign In
+                </button>
+
+                <div class="divider">or</div>
+
+                <div class="back-home">
+                    Not sure? <a href="/" th:href="@{/}">Go back to Home page</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function togglePassword(){
+        const pwd = document.getElementById("password");
+        const toggle = document.querySelector(".toggle-password");
+        if(pwd.type === "password"){
+            pwd.type = "text";
+            toggle.textContent = "Hide";
+        }else{
+            pwd.type = "password";
+            toggle.textContent = "Show";
+        }
+    }
+</script>
+
+</body>
+</html>

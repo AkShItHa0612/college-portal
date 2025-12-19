@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin · Manage Users</title>
+    <meta charset="UTF-8" />
+    <style>
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+        }
+
+        body{
+            font-family: Arial, sans-serif;
+            /* ✨ vibrant layered background */
+            background:
+                radial-gradient(circle at 0 0, rgba(244,114,182,0.20), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(56,189,248,0.22), transparent 55%),
+                linear-gradient(135deg,#020617,#020617,#020617);
+            min-height:100vh;
+            color:#0f172a;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar{
+            background:linear-gradient(90deg,#020617,#4c1d95,#db2777);
+            color:#f9fafb;
+            padding:14px 28px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            box-shadow:0 10px 30px rgba(15,23,42,0.7);
+            position:sticky;
+            top:0;
+            z-index:20;
+        }
+        .navbar-left h2{
+            margin:0;
+            font-size:22px;
+            letter-spacing:0.5px;
+        }
+        .navbar-left small{
+            display:block;
+            font-size:11px;
+            opacity:.8;
+            margin-top:2px;
+        }
+        .navbar-right a{
+            color:#f9fafb;
+            text-decoration:none;
+            margin-left:18px;
+            font-size:13px;
+            padding:7px 14px;
+            border-radius:999px;
+            border:1px solid rgba(248,250,252,0.4);
+            backdrop-filter:blur(8px);
+            transition:.18s;
+        }
+        .navbar-right a:hover{
+            background:#f9fafb;
+            color:#111827;
+        }
+
+        /* ===== MAIN WRAPPER ===== */
+        .outer{
+            padding:28px 18px 40px;
+        }
+        .container{
+            max-width:1150px;
+            margin:0 auto;
+        }
+
+        .page-title{
+            font-size:24px;
+            font-weight:700;
+            color:#f9fafb;
+            margin-bottom:6px;
+        }
+        .subtitle{
+            color:#e5e7eb;
+            font-size:13px;
+            margin-bottom:22px;
+        }
+
+        /* subtle glass card behind everything */
+        .glass-shell{
+            background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(30,64,175,0.92));
+            border-radius:22px;
+            padding:22px 22px 26px;
+            box-shadow:
+                0 18px 45px rgba(15,23,42,0.75),
+                0 0 0 1px rgba(148,163,184,0.3);
+        }
+
+        /* small stats strip */
+        .stats-strip{
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-bottom:18px;
+        }
+        .stat-pill{
+            flex:1 1 170px;
+            min-width:170px;
+            padding:8px 12px;
+            border-radius:999px;
+            background:rgba(15,23,42,0.9);
+            border:1px solid rgba(148,163,184,0.6);
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            font-size:11px;
+            color:#e5e7eb;
+        }
+        .stat-pill span.value{
+            font-weight:700;
+            color:#f9fafb;
+        }
+
+        /* ===== LAYOUT ===== */
+        .layout{
+            display:grid;
+            grid-template-columns: 1.7fr 1.1fr;
+            gap:24px;
+            margin-top:10px;
+        }
+
+        /* ===== TABLE CARD ===== */
+        .table-card{
+            background:rgba(15,23,42,0.96);
+            border-radius:18px;
+            padding:16px 16px 6px;
+            box-shadow:0 10px 28px rgba(15,23,42,0.9);
+            border:1px solid rgba(148,163,184,0.55);
+            overflow:hidden;
+        }
+        .table-header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:10px;
+        }
+        .table-header h3{
+            margin:0;
+            font-size:15px;
+            color:#e5e7eb;
+        }
+        .table-header .pill{
+            font-size:11px;
+            padding:4px 9px;
+            border-radius:999px;
+            background:rgba(15,23,42,0.9);
+            border:1px solid rgba(148,163,184,0.6);
+            color:#cbd5f5;
+        }
+
+        .table-wrap{
+            max-height:330px;
+            overflow:auto;
+            border-radius:12px;
+            margin-top:4px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            font-size:13px;
+        }
+        thead{
+            background:rgba(15,23,42,0.98);
+            position:sticky;
+            top:0;
+            z-index:1;
+        }
+        th, td{
+            padding:9px 10px;
+            border-bottom:1px solid rgba(55,65,81,0.7);
+        }
+        th{
+            text-align:left;
+            font-weight:600;
+            color:#cbd5f5;
+        }
+        tbody tr{
+            background:rgba(15,23,42,0.95);
+            color:#e5e7eb;
+        }
+        tbody tr:nth-child(even){
+            background:rgba(15,23,42,0.9);
+        }
+        tbody tr:hover{
+            background:rgba(30,64,175,0.9);
+        }
+
+        /* Role badges */
+        .badge{
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            padding:3px 9px;
+            border-radius:999px;
+            font-size:11px;
+            background:#e5e7eb;
+        }
+        .badge-icon{
+            font-size:11px;
+        }
+        .role-ADMIN{
+            background:rgba(248,113,113,0.16);
+            color:#fecaca;
+            border:1px solid rgba(248,113,113,0.7);
+        }
+        .role-TEACHER{
+            background:rgba(59,130,246,0.15);
+            color:#bfdbfe;
+            border:1px solid rgba(59,130,246,0.6);
+        }
+        .role-STUDENT{
+            background:rgba(34,197,94,0.18);
+            color:#bbf7d0;
+            border:1px solid rgba(34,197,94,0.6);
+        }
+
+        .btn-delete{
+            color:#fecaca;
+            text-decoration:none;
+            font-size:12px;
+            padding:4px 8px;
+            border-radius:999px;
+            border:1px solid rgba(248,113,113,0.8);
+            background:rgba(127,29,29,0.2);
+            transition:.18s;
+        }
+        .btn-delete:hover{
+            background:#b91c1c;
+            color:#fef2f2;
+        }
+
+        /* ===== FORM CARD ===== */
+        .form-box{
+            background:radial-gradient(circle at 0 0, rgba(244,114,182,0.3), transparent 60%),
+                       radial-gradient(circle at 100% 100%, rgba(56,189,248,0.4), transparent 60%),
+                       rgba(15,23,42,0.96);
+            padding:18px 18px 20px;
+            border-radius:18px;
+            box-shadow:0 10px 28px rgba(15,23,42,0.9);
+            border:1px solid rgba(129,140,248,0.8);
+            position:relative;
+            overflow:hidden;
+            color:#e5e7eb;
+        }
+        .form-box h3{
+            margin-top:0;
+            margin-bottom:6px;
+            font-size:16px;
+        }
+        .form-box small{
+            font-size:11px;
+            color:#cbd5f5;
+        }
+
+        .form-row{
+            margin-top:12px;
+        }
+        .form-row label{
+            display:block;
+            font-size:12px;
+            margin-bottom:4px;
+            color:#e5e7eb;
+        }
+        .form-row input,
+        .form-row select{
+            width:100%;
+            padding:8px 9px;
+            border-radius:8px;
+            border:1px solid rgba(148,163,184,0.9);
+            font-size:13px;
+            background:rgba(15,23,42,0.9);
+            color:#e5e7eb;
+        }
+        .form-row input:focus,
+        .form-row select:focus{
+            outline:none;
+            border-color:#a855f7;
+            box-shadow:0 0 0 1px rgba(168,85,247,0.7);
+        }
+
+        .btn-submit{
+            margin-top:12px;
+            padding:8px 16px;
+            background:linear-gradient(135deg,#a855f7,#ec4899);
+            color:#f9fafb;
+            border:none;
+            border-radius:999px;
+            cursor:pointer;
+            font-size:13px;
+            font-weight:600;
+            box-shadow:0 10px 24px rgba(236,72,153,0.6);
+            transition:.18s;
+            width:100%;
+        }
+        .btn-submit:hover{
+            transform:translateY(-1px);
+            box-shadow:0 14px 32px rgba(236,72,153,0.8);
+        }
+
+        .hint{
+            margin-top:8px;
+            font-size:11px;
+            color:#e5e7eb;
+            opacity:.9;
+        }
+
+        @media (max-width: 900px){
+            .layout{
+                grid-template-columns: 1fr;
+            }
+            .glass-shell{
+                padding:18px 14px 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="navbar-left">
+        <h2>Admin · Manage Users</h2>
+        <small>Control access for students, teachers & admins from one place.</small>
+    </div>
+    <div class="navbar-right">
+        <a href="/admin/home">Dashboard</a>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="outer">
+    <div class="container">
+        <div class="page-title">User Management Console</div>
+        <div class="subtitle">View all registered users, assign roles and create new accounts quickly.</div>
+
+        <div class="glass-shell">
+            <!-- tiny stats (static demo numbers, feel free to bind later) -->
+            <div class="stats-strip">
+                <div class="stat-pill">
+                    <span>Total Users</span>
+                    <span class="value" th:text="${#lists.size(users)}">24</span>
+                </div>
+                <div class="stat-pill">
+                    <span>Roles Available</span>
+                    <span class="value">Admin · Teacher · Student</span>
+                </div>
+                <div class="stat-pill">
+                    <span>Actions</span>
+                    <span class="value">Create · Delete</span>
+                </div>
+            </div>
+
+            <div class="layout">
+
+                <!-- Users table -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>All Users</h3>
+                        <div class="pill">Live data from DB</div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th style="width:90px;">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="u : ${users}">
+                                <td th:text="${u.id}"></td>
+                                <td th:text="${u.email}"></td>
+                                <td>
+                                    <span th:class="'badge role-' + ${u.role}">
+                                        <span class="badge-icon" th:text="${u.role == 'ADMIN' ? '🛡' : (u.role == 'TEACHER' ? '📘' : '🎓')}">🎓</span>
+                                        <span th:text="${u.role}">STUDENT</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <a th:href="@{'/admin/users/delete/' + ${u.id}}"
+                                       class="btn-delete"
+                                       onclick="return confirm('Delete this user?');">
+                                        Delete
+                                    </a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Create user form -->
+                <div class="form-box">
+                    <h3>Create New User</h3>
+                    <small>Use this form to quickly create login access for a student, teacher or admin.</small>
+
+                    <form th:action="@{/admin/users/save}" th:object="${newUser}" method="post">
+
+                        <div class="form-row">
+                            <label>Email</label>
+                            <input type="email" th:field="*{email}" required />
+                        </div>
+
+                        <div class="form-row">
+                            <label>Password</label>
+                            <input type="password" th:field="*{password}" required />
+                        </div>
+
+                        <div class="form-row">
+                            <label>Role</label>
+                            <select th:field="*{role}" required>
+                                <option value="">-- Select Role --</option>
+                                <option value="STUDENT">Student</option>
+                                <option value="TEACHER">Teacher</option>
+                                <option value="ADMIN">Admin</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Create User</button>
+
+                        <div class="hint">
+                            Password will be stored in encoded form (BCrypt) as per your Spring Security config.
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

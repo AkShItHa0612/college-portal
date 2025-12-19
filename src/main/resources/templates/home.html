@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>University Portal - Home</title>
+
+    <style>
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+        }
+
+        body{
+            font-family: Arial, sans-serif;
+            margin:0;
+            overflow-x:hidden;
+            /* ✨ Blue + Orange layered background */
+            background:
+                radial-gradient(circle at 0 0, rgba(37,99,235,0.18), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(249,115,22,0.20), transparent 55%),
+                linear-gradient(135deg,#020617,#020617,#0b1120);
+            color:#0f172a;
+        }
+
+        /* ============== NAVBAR ============== */
+        nav{
+            background:linear-gradient(90deg,#020617,#0f4c81,#ea580c);
+            padding:14px 40px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            position:sticky;
+            top:0;
+            z-index:999;
+            color:white;
+            box-shadow:0 10px 30px rgba(15,23,42,0.7);
+        }
+        nav .logo{
+            font-size:22px;
+            font-weight:bold;
+            letter-spacing:0.5px;
+        }
+        nav .logo span{
+            color:#f97316;
+        }
+        nav a{
+            margin-left:18px;
+            color:white;
+            text-decoration:none;
+            font-size:15px;
+            transition:.25s;
+            position:relative;
+        }
+        nav a::after{
+            content:"";
+            position:absolute;
+            left:0;
+            bottom:-4px;
+            width:0;
+            height:2px;
+            background:linear-gradient(90deg,#38bdf8,#f97316);
+            transition:.25s;
+        }
+        nav a:hover{
+            color:#e0f2fe;
+        }
+        nav a:hover::after{
+            width:100%;
+        }
+        .login-btn{
+            background:#f97316;
+            padding:8px 16px;
+            border-radius:999px;
+            font-weight:bold;
+            box-shadow:0 4px 12px rgba(249,115,22,0.6);
+        }
+        .login-btn:hover{
+            background:#ea580c;
+            box-shadow:0 6px 18px rgba(234,88,12,0.8);
+        }
+
+        /* ========= HERO / TOP WELCOME ========= */
+        .hero-wrapper{
+            padding:30px 20px 10px;
+        }
+        .hero-inner{
+            max-width:1150px;
+            margin:0 auto;
+        }
+        .hero-header{
+            text-align:center;
+            color:#e5e7eb;
+            margin-bottom:18px;
+        }
+        .hero-header h2{
+            font-size:28px;
+            margin-bottom:6px;
+        }
+        .hero-header p{
+            font-size:14px;
+            opacity:.9;
+        }
+
+        .banner-shell{
+            background:rgba(15,23,42,0.96);
+            border-radius:24px;
+            padding:16px 16px 20px;
+            box-shadow:
+                0 18px 40px rgba(0,0,0,0.9),
+                0 0 0 1px rgba(148,163,184,0.5);
+            position:relative;
+            overflow:hidden;
+        }
+        .banner-shell::before,
+        .banner-shell::after{
+            content:"";
+            position:absolute;
+            width:260px;
+            height:260px;
+            border-radius:50%;
+            filter:blur(40px);
+            opacity:0.4;
+        }
+        .banner-shell::before{
+            background:#2563eb;
+            top:-80px;
+            left:-60px;
+        }
+        .banner-shell::after{
+            background:#f97316;
+            bottom:-80px;
+            right:-40px;
+        }
+
+        .home-banner{
+            width:100%;
+            border-radius:18px;
+            display:block;
+            position:relative;
+            z-index:1;
+        }
+
+        /* ========= AUTO SLIDER (LOCAL IMAGES) ========= */
+        .auto-slider{
+            text-align:center;
+            margin-top:26px;
+        }
+        .auto-slide-image{
+            width:80%;
+            max-width:900px;
+            max-height:340px;
+            border-radius:18px;
+            object-fit:cover;
+            box-shadow:0 16px 36px rgba(15,23,42,0.7);
+            border:2px solid rgba(37,99,235,0.6);
+        }
+
+        /* ========= INFINITE IMAGE STRIP ========= */
+        .slider{
+            overflow:hidden;
+            width:100%;
+            margin-top:32px;
+        }
+        .slider-inner{
+            max-width:1150px;
+            margin:0 auto;
+        }
+        .slider-track{
+            display:flex;
+            width:max-content;
+            animation:scrollStrip 30s linear infinite;
+        }
+        .slider-track img{
+            width:280px;
+            height:190px;
+            margin:8px;
+            border-radius:14px;
+            box-shadow:0 10px 24px rgba(15,23,42,0.7);
+            border:2px solid rgba(15,118,210,0.65);
+        }
+        @keyframes scrollStrip{
+            0%{transform:translateX(0);}
+            100%{transform:translateX(-50%);}
+        }
+
+        /* ========= VISION & MISSION ========= */
+        .vision-mission-section{
+            max-width:1150px;
+            margin:50px auto 0;
+            display:flex;
+            gap:22px;
+            padding:0 20px 10px;
+            flex-wrap:wrap;
+        }
+        .vision,.mission{
+            background:rgba(255,255,255,0.98);
+            padding:22px 20px;
+            border-radius:18px;
+            flex:1 1 280px;
+            box-shadow:0 10px 25px rgba(15,23,42,0.15);
+            border-top:4px solid #2563eb;
+            border-bottom:4px solid #f97316;
+        }
+        .vision h3,.mission h3{
+            margin-bottom:8px;
+            color:#0f172a;
+        }
+        .vision p,.mission p{
+            font-size:14px;
+            color:#475569;
+            line-height:1.7;
+        }
+
+        /* ========= SIMPLE CENTER VISION LINE ========= */
+        .vision-line-block{
+            text-align:center;
+            padding:50px 20px 40px;
+        }
+        .vision-line-block h2{
+            font-size:26px;
+            color:#e5e7eb;
+            margin-bottom:10px;
+        }
+        .vision-line-block p{
+            max-width:800px;
+            margin:0 auto;
+            font-size:17px;
+            color:#e2e8f0;
+            line-height:1.8;
+        }
+
+        /* ========= INDUSTRY + LEADERSHIP ========= */
+        .industry-section{
+            text-align:center;
+            margin:40px 0 20px;
+            color:#e5e7eb;
+        }
+        .industry-section h3{
+            font-size:22px;
+            margin-bottom:10px;
+        }
+        .industry-images{
+            display:flex;
+            justify-content:center;
+            gap:30px;
+            flex-wrap:wrap;
+            padding:0 20px;
+        }
+        .industry-images img{
+            width:200px;
+            margin:8px;
+            border-radius:14px;
+            background:white;
+            padding:6px;
+            box-shadow:0 10px 26px rgba(15,23,42,0.75);
+        }
+        .image-with-caption{
+            text-align:center;
+            color:#e5e7eb;
+        }
+        .image-with-caption img{
+            width:180px;
+            height:180px;
+            border-radius:18px;
+            object-fit:cover;
+            border:2px solid rgba(248,113,22,0.7);
+        }
+        .image-with-caption p{
+            margin-top:6px;
+            font-size:14px;
+        }
+
+        /* ========= YOUTUBE STRIP ========= */
+        .youtube-carousel{
+            overflow:hidden;
+            margin-top:40px;
+            padding:0 0 30px;
+        }
+        .youtube-track{
+            display:flex;
+            width:max-content;
+            animation:scrollVideos 40s linear infinite;
+        }
+        @keyframes scrollVideos{
+            0%{transform:translateX(0);}
+            100%{transform:translateX(-50%);}
+        }
+        .youtube-item{
+            margin:10px;
+        }
+        .youtube-item iframe{
+            width:360px;
+            height:210px;
+            border-radius:16px;
+            border:2px solid rgba(37,99,235,0.8);
+            box-shadow:0 12px 30px rgba(15,23,42,0.85);
+        }
+
+        /* ========= FACILITIES ========= */
+        .facilities-section{
+            text-align:center;
+            margin-top:50px;
+            padding:0 20px 50px;
+        }
+        .facilities-section h2{
+            color:#e5e7eb;
+            font-size:24px;
+            letter-spacing:1px;
+        }
+        .facilities-cards{
+            display:flex;
+            gap:22px;
+            justify-content:center;
+            flex-wrap:wrap;
+            margin-top:22px;
+            max-width:1150px;
+            margin-left:auto;
+            margin-right:auto;
+        }
+        .facility-card{
+            width:250px;
+            padding:18px 16px;
+            background:rgba(15,23,42,0.96);
+            border-radius:16px;
+            box-shadow:0 16px 34px rgba(0,0,0,0.9);
+            transition:.25s;
+            border:1px solid rgba(37,99,235,0.7);
+            color:#e5e7eb;
+            position:relative;
+            overflow:hidden;
+        }
+        .facility-card::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            background:radial-gradient(circle at 0 0, rgba(248,113,22,0.32), transparent 55%);
+            opacity:0;
+            transition:.25s;
+        }
+        .facility-card h3{
+            margin:0 0 6px;
+            font-size:17px;
+            position:relative;
+            z-index:1;
+        }
+        .facility-card p{
+            margin:0;
+            font-size:13px;
+            color:#cbd5f5;
+            position:relative;
+            z-index:1;
+        }
+        .facility-card:hover{
+            transform:translateY(-6px) scale(1.03);
+            box-shadow:0 22px 50px rgba(0,0,0,0.95);
+            border-color:#f97316;
+        }
+        .facility-card:hover::before{
+            opacity:1;
+        }
+
+        /* ========= FOOTER ========= */
+        .footer-section{
+            display:flex;
+            justify-content:space-around;
+            flex-wrap:wrap;
+            background:#020617;
+            color:white;
+            padding:35px 20px 40px;
+            margin-top:40px;
+            border-top:2px solid rgba(37,99,235,0.6);
+        }
+        .footer-column{
+            margin:10px 15px;
+            min-width:150px;
+        }
+        .footer-column h4{
+            margin-bottom:8px;
+            font-size:15px;
+            color:#f97316;
+        }
+        .footer-column ul{
+            list-style:none;
+            padding:0;
+        }
+        .footer-column li{
+            margin:6px 0;
+            font-size:13px;
+            color:#e5e7eb;
+        }
+
+        @media(max-width:768px){
+            .hero-header h2{
+                font-size:22px;
+            }
+            .auto-slide-image{
+                width:92%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🔥 NAVBAR (unchanged functionality) -->
+<nav>
+    <div class="logo">MRU <span>Portal</span></div>
+    <div>
+        <a href="/">Home</a>
+        <a href="/academic">Academic</a>
+        <a href="/exams">Exams</a>
+        <a href="/facilities">Facilities</a>
+        <a class="login-btn" href="/login">Login</a>
+    </div>
+</nav>
+
+<!-- HERO + BANNER -->
+<div class="hero-wrapper">
+    <div class="hero-inner">
+        <div class="hero-header">
+            <h2>Welcome to Malla Reddy University</h2>
+            <p>This is your digital university portal. Login to access dashboard.</p>
+        </div>
+
+        <div class="banner-shell">
+            <img src="https://static.wixstatic.com/media/0c0246_997ff218d9b04cea978191a348dabc51~mv2.webp"
+                 class="home-banner" alt="Malla Reddy University Campus"/>
+        </div>
+    </div>
+</div>
+
+<!-- Auto Slider (local images) -->
+<div class="auto-slider">
+    <img id="autoImg" class="auto-slide-image" alt="Campus slideshow"/>
+</div>
+
+<script>
+    const autoSlides = ["images/slide1.jpg","images/slide2.jpg","images/slide3.jpg","images/slide4.jpg"];
+    let a = 0;
+    // set initial image
+    document.getElementById("autoImg").src = autoSlides[0];
+    setInterval(()=>{
+        document.getElementById("autoImg").src = autoSlides[a];
+        a = (a + 1) % autoSlides.length;
+    },2000);
+</script>
+
+<!-- Infinite Slider -->
+<div class="slider">
+    <div class="slider-inner">
+        <div class="slider-track">
+            <img src="https://static.wixstatic.com/media/dabc53_b1709aa876bb4604b380bfaf349ea114~mv2.jpg" alt="">
+            <img src="https://static.wixstatic.com/media/0c0246_d5d515780a7a4ee7ad60a91bc53cc900~mv2.jpeg" alt="">
+            <img src="https://static.wixstatic.com/media/dabc53_8377eb29bc894322935b2e0b51c8f29e~mv2.jpg" alt="">
+            <img src="https://static.wixstatic.com/media/dabc53_f9dfc2a79ff940bdba78992b32229d28~mv2.jpg" alt="">
+            <img src="https://static.wixstatic.com/media/dabc53_fbf29c1dcdec48e2a74a45f0e5ea231a~mv2.jpg" alt="">
+            <img src="https://static.wixstatic.com/media/dabc53_fab0adc111544cefb03600d3e4ad6988~mv2.jpg" alt="">
+        </div>
+    </div>
+</div>
+
+<!-- Vision & Mission Cards -->
+<div class="vision-mission-section">
+    <div class="vision">
+        <h3>Vision</h3>
+        <p>
+            To be a world class University visualizing a great future for young aspirants,
+            with innovative mindset, research culture and ethical values to meet global
+            challenges and improve the quality of human life.
+        </p>
+    </div>
+    <div class="mission">
+        <h3>Mission</h3>
+        <p>
+            To impart value-based futuristic higher education, moulding students into globally
+            competent youth rich in culture and ethics, along with professional excellence.
+        </p>
+        <p>
+            To promote Innovation, Entrepreneurship, Research and Development for the broad
+            purpose of fulfilling societal goals and welfare.
+        </p>
+    </div>
+</div>
+
+<!-- One-line Vision / Mission highlight -->
+<div class="vision-line-block">
+    <h2>Our Vision & Mission</h2>
+    <p>
+        "Empowering young minds through knowledge, values and creativity — preparing them
+        to innovate, lead and transform the world."
+    </p>
+</div>
+
+<!-- Collaboration -->
+<div class="industry-section">
+    <h3>Industry Collaboration</h3>
+    <div class="industry-images">
+        <img src="https://static.wixstatic.com/media/4526cf_eca79ead0e2a4fb48d497e88609350f3~mv2.png" alt="">
+        <img src="https://static.wixstatic.com/media/6685d7_65e32bb55f8041fa84db444497744e40~mv2.png" alt="">
+        <img src="https://static.wixstatic.com/media/6685d7_7ceabd82158245e98dd4b867af91cb91~mv2.jpg" alt="">
+        <img src="https://static.wixstatic.com/media/6685d7_768389dfc29642a0926e31ae90f3af4c~mv2.png" alt="">
+    </div>
+</div>
+
+<!-- Leadership -->
+<div class="industry-section">
+    <h3>Leadership Team</h3>
+    <div class="industry-images">
+        <div class="image-with-caption">
+            <img src="https://static.wixstatic.com/media/6685d7_294b7edeee7e4ff0b6b915506dc2c9d4~mv2.jpg" alt="">
+            <p>Malla Reddy</p>
+        </div>
+        <div class="image-with-caption">
+            <img src="https://static.wixstatic.com/media/6685d7_cf7223ca70be43c391198492d875a9db~mv2.jpg" alt="">
+            <p>Kalpana</p>
+        </div>
+        <div class="image-with-caption">
+            <img src="https://static.wixstatic.com/media/0c0246_bd08f728ef4d4cdda970a08ea3049066~mv2.jpg" alt="">
+            <p>Shalini</p>
+        </div>
+        <div class="image-with-caption">
+            <img src="https://static.wixstatic.com/media/6685d7_8ee91d59ca134fbbb3e2c93d1ad9a8f1~mv2.jpg" alt="">
+            <p>VSK Reddy</p>
+        </div>
+    </div>
+</div>
+
+<!-- YouTube Carousel -->
+<div class="youtube-carousel">
+    <div class="youtube-track">
+
+        <div class="youtube-item">
+            <iframe
+                src="https://www.youtube.com/embed/e_idfGqCQHI"
+                title="Video 1"
+                frameborder="0"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <div class="youtube-item">
+            <iframe
+                src="https://www.youtube.com/embed/nPQx1JMYnSI"
+                title="Video 2"
+                frameborder="0"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <div class="youtube-item">
+            <iframe
+                src="https://www.youtube.com/embed/CjlkYtgKdtc"
+                title="Video 3"
+                frameborder="0"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <div class="youtube-item">
+            <iframe
+                src="https://www.youtube.com/embed/aPdpfnqo9ho"
+                title="Video 4"
+                frameborder="0"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <div class="youtube-item">
+            <iframe
+                src="https://www.youtube.com/embed/1B7eQAeQZxA"
+                title="Video 5"
+                frameborder="0"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <div class="youtube-item">
+            <iframe
+                src="https://www.youtube.com/embed/jVKlDt4bSsk"
+                title="Video 6"
+                frameborder="0"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+    </div>
+</div>
+
+<!-- Facilities -->
+<div class="facilities-section">
+    <h2>FACILITIES</h2>
+    <div class="facilities-cards">
+        <div class="facility-card">
+            <h3>Laboratories</h3>
+            <p>World class labs for hands-on learning and research.</p>
+        </div>
+        <div class="facility-card">
+            <h3>Library</h3>
+            <p>Huge collection of books, journals and digital resources.</p>
+        </div>
+        <div class="facility-card">
+            <h3>Computing Facility</h3>
+            <p>Modern computer labs with latest software and tools.</p>
+        </div>
+        <div class="facility-card">
+            <h3>Innovation Center</h3>
+            <p>Startup incubation and project support for young innovators.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer-section">
+    <div class="footer-column">
+        <h4>ABOUT</h4>
+        <ul>
+            <li>Home</li>
+            <li>University</li>
+        </ul>
+    </div>
+    <div class="footer-column">
+        <h4>CAMPUS LIFE</h4>
+        <ul>
+            <li>Hostel</li>
+            <li>Library</li>
+        </ul>
+    </div>
+    <div class="footer-column">
+        <h4>QUICK LINKS</h4>
+        <ul>
+            <li>MOUs</li>
+            <li>Contact</li>
+        </ul>
+    </div>
+    <div class="footer-column">
+        <h4>ACADEMICS</h4>
+        <ul>
+            <li>CSE</li>
+            <li>ECE</li>
+        </ul>
+    </div>
+</div>
+
+</body>
+</html>

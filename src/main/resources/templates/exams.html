@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Examination Branch | University Portal</title>
+
+    <style>
+        body{
+            margin:0;
+            font-family:Arial, sans-serif;
+            background:
+                radial-gradient(circle at 0 0, rgba(59,130,246,0.15), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(248,113,113,0.12), transparent 55%),
+                linear-gradient(135deg,#f9fafb,#eef2ff,#e0f2fe);
+            min-height:100vh;
+        }
+
+        /* ===== HERO ===== */
+        .hero{
+            background:linear-gradient(135deg,#0f172a,#1d4ed8,#f97316);
+            background-size:200% 200%;
+            animation:heroGradient 12s ease-in-out infinite;
+            height:220px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            color:#fff;
+            text-align:center;
+            padding:0 20px;
+            position:relative;
+            overflow:hidden;
+        }
+        .hero::before,
+        .hero::after{
+            content:"";
+            position:absolute;
+            width:230px;
+            height:230px;
+            border-radius:50%;
+            filter:blur(40px);
+            opacity:0.35;
+            pointer-events:none;
+        }
+        .hero::before{
+            background:#22c55e;
+            top:-70px;
+            left:8%;
+        }
+        .hero::after{
+            background:#38bdf8;
+            bottom:-80px;
+            right:10%;
+        }
+        .hero h1{
+            margin:0;
+            font-size:32px;
+            letter-spacing:0.6px;
+            position:relative;
+            z-index:1;
+        }
+        .hero p{
+            margin-top:10px;
+            font-size:15px;
+            opacity:0.9;
+            position:relative;
+            z-index:1;
+        }
+
+        @keyframes heroGradient{
+            0%{background-position:0% 0%;}
+            50%{background-position:100% 50%;}
+            100%{background-position:0% 0%;}
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .wrap{
+            max-width:1150px;
+            margin:0 auto;
+            padding:40px 20px 60px;
+        }
+
+        .heading{
+            font-size:26px;
+            font-weight:bold;
+            color:#0f172a;
+        }
+        .subtext{
+            color:#6b7280;
+            margin-top:4px;
+            margin-bottom:18px;
+        }
+
+        .stats-strip{
+            display:flex;
+            gap:18px;
+            flex-wrap:wrap;
+            font-size:13px;
+            color:#0f172a;
+            margin-bottom:30px;
+        }
+        .stats-pill{
+            background:rgba(255,255,255,0.9);
+            padding:6px 12px;
+            border-radius:999px;
+            box-shadow:0 2px 10px rgba(15,23,42,0.08);
+        }
+
+        .exam-layout{
+            display:flex;
+            gap:22px;
+            margin-top:25px;
+        }
+
+        /* ===== SIDEBAR TABS ===== */
+        .exam-sidebar{
+            width:230px;
+            flex-shrink:0;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+        }
+
+        .tab-btn{
+            background:#ffffff;
+            border-radius:999px;
+            border:1px solid #e5e7eb;
+            padding:10px 14px;
+            font-size:14px;
+            text-align:left;
+            cursor:pointer;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            transition:background .2s,border-color .2s,box-shadow .2s,transform .15s,color .2s;
+        }
+        .tab-left{
+            display:flex;
+            align-items:center;
+            gap:8px;
+        }
+        .tab-icon{
+            width:24px;
+            height:24px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:13px;
+            background:#eff6ff;
+        }
+        .tab-label{
+            font-weight:600;
+            color:#111827;
+        }
+        .tab-arrow{
+            font-size:14px;
+            color:#9ca3af;
+        }
+        .tab-btn:hover{
+            background:#eff6ff;
+            border-color:#2563eb;
+            box-shadow:0 6px 16px rgba(37,99,235,0.25);
+            transform:translateY(-1px);
+        }
+        .tab-btn.active{
+            background:linear-gradient(90deg,#2563eb,#22c55e);
+            border-color:transparent;
+            box-shadow:0 8px 18px rgba(37,99,235,0.4);
+        }
+        .tab-btn.active .tab-label,
+        .tab-btn.active .tab-arrow{
+            color:#ffffff;
+        }
+        .tab-btn.active .tab-icon{
+            background:rgba(255,255,255,0.18);
+            color:#ffffff;
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .exam-content{
+            flex:1;
+        }
+
+        .card{
+            background:rgba(255,255,255,0.97);
+            border-radius:16px;
+            box-shadow:0 4px 18px rgba(15,23,42,0.08);
+            padding:22px 22px 26px;
+            position:relative;
+            overflow:hidden;
+        }
+        .card::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            background:radial-gradient(circle at 0 0,rgba(59,130,246,0.12),transparent 55%);
+            pointer-events:none;
+        }
+        .card-inner{position:relative;z-index:1;}
+
+        .card h2{
+            margin:0 0 10px;
+            color:#111827;
+            font-size:22px;
+        }
+        .card p{
+            color:#374151;
+            line-height:1.7;
+            font-size:15px;
+        }
+
+        .two-col{
+            display:flex;
+            gap:20px;
+            flex-wrap:wrap;
+            margin-top:18px;
+        }
+        .two-col img{
+            max-width:360px;
+            border-radius:12px;
+            box-shadow:0 8px 20px rgba(15,23,42,0.25);
+        }
+        .two-col .text-block{
+            flex:1;
+            min-width:260px;
+        }
+
+        .bullet-title{
+            font-weight:600;
+            margin-top:10px;
+            margin-bottom:4px;
+        }
+
+        ul.custom-list{
+            padding-left:18px;
+            margin:8px 0;
+            color:#4b5563;
+            font-size:14px;
+        }
+        ul.custom-list li{margin-bottom:6px;}
+
+        .note{
+            margin-top:14px;
+            font-size:13px;
+            color:#6b7280;
+            font-style:italic;
+        }
+
+        .pill-row{
+            margin-top:12px;
+            display:flex;
+            flex-wrap:wrap;
+            gap:8px;
+        }
+        .mini-pill{
+            background:#eff6ff;
+            color:#1d4ed8;
+            font-size:12px;
+            padding:4px 9px;
+            border-radius:999px;
+        }
+
+        .link-table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+            font-size:14px;
+        }
+        .link-table th,
+        .link-table td{
+            padding:8px 10px;
+            border-bottom:1px solid #e5e7eb;
+            text-align:left;
+        }
+        .link-table th{
+            background:#f9fafb;
+            font-weight:600;
+        }
+        .link-table a{
+            color:#2563eb;
+            text-decoration:none;
+            font-weight:500;
+        }
+        .link-table a:hover{text-decoration:underline;}
+
+        .primary-btn{
+            background:#2563eb;
+            color:#fff;
+            border:none;
+            padding:8px 15px;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:14px;
+            font-weight:600;
+            margin-top:10px;
+            box-shadow:0 4px 10px rgba(37,99,235,0.35);
+            transition:background .2s,box-shadow .2s,transform .2s;
+        }
+        .primary-btn:hover{
+            background:#1d4ed8;
+            box-shadow:0 7px 18px rgba(37,99,235,0.45);
+            transform:translateY(-1px);
+        }
+
+        /* Hide all detail cards by default */
+        .detail-card{display:none;}
+        .detail-card.active{display:block;}
+
+        @media (max-width:900px){
+            .exam-layout{flex-direction:column;}
+            .exam-sidebar{width:100%;flex-direction:row;overflow-x:auto;padding-bottom:4px;}
+            .tab-btn{flex:1;min-width:210px;}
+        }
+
+        @media (max-width:600px){
+            .hero{height:auto;padding:26px 14px;}
+            .hero h1{font-size:24px;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Examination Branch</h1>
+    <p>Transparent, structured and student-friendly evaluation for every program.</p>
+</div>
+
+<div class="wrap">
+    <div class="heading">University Examinations</div>
+    <div class="subtext">
+        All information related to exam cell structure, roles, notifications, schedules, results and downloads.
+    </div>
+
+    <!-- small stats strip -->
+    <div class="stats-strip">
+        <div class="stats-pill">📚 15+ Programs evaluated every semester</div>
+        <div class="stats-pill">👩‍🏫 20+ Exam Officials & Coordinators</div>
+        <div class="stats-pill">🎓 5000+ Students appear for exams annually</div>
+    </div>
+
+    <div class="exam-layout">
+
+        <!-- SIDEBAR TABS -->
+        <div class="exam-sidebar">
+            <button class="tab-btn active" data-target="structure">
+                <div class="tab-left">
+                    <div class="tab-icon">🏛️</div>
+                    <span class="tab-label">Exam Cell – Structure</span>
+                </div>
+                <span class="tab-arrow">›</span>
+            </button>
+
+            <button class="tab-btn" data-target="roles">
+                <div class="tab-left">
+                    <div class="tab-icon">🧑‍💼</div>
+                    <span class="tab-label">Roles & Responsibilities</span>
+                </div>
+                <span class="tab-arrow">›</span>
+            </button>
+
+            <button class="tab-btn" data-target="notifications">
+                <div class="tab-left">
+                    <div class="tab-icon">📢</div>
+                    <span class="tab-label">Exam Notifications</span>
+                </div>
+                <span class="tab-arrow">›</span>
+            </button>
+
+            <button class="tab-btn" data-target="schedule">
+                <div class="tab-left">
+                    <div class="tab-icon">🗓️</div>
+                    <span class="tab-label">Exam Schedule</span>
+                </div>
+                <span class="tab-arrow">›</span>
+            </button>
+
+            <button class="tab-btn" data-target="results">
+                <div class="tab-left">
+                    <div class="tab-icon">📄</div>
+                    <span class="tab-label">Results</span>
+                </div>
+                <span class="tab-arrow">›</span>
+            </button>
+
+            <button class="tab-btn" data-target="downloads">
+                <div class="tab-left">
+                    <div class="tab-icon">⬇️</div>
+                    <span class="tab-label">Downloads</span>
+                </div>
+                <span class="tab-arrow">›</span>
+            </button>
+        </div>
+
+        <!-- CONTENT AREA -->
+        <div class="exam-content">
+
+            <!-- STRUCTURE -->
+            <div class="card detail-card active" id="structure">
+                <div class="card-inner">
+                    <h2>Exam Cell – Structure</h2>
+                    <p>
+                        The Examination Branch is the backbone of the University. It plans, conducts and
+                        monitors all examinations, from question paper setting to declaration of results.
+                    </p>
+
+                    <div class="two-col">
+                        <img
+                            src="https://static.wixstatic.com/media/6685d7_36a1054f7be44069a5cfd985e596f1f5~mv2.jpg/v1/fill/w_800,h_520,al_c,q_85,enc_avif,quality_auto/Examination_flow.jpg"
+                            alt="Exam Cell Structure">
+
+                        <div class="text-block">
+                            <p class="bullet-title">Key Officials</p>
+                            <ul class="custom-list">
+                                <li><strong>Director of Evaluation</strong> – Overall supervision & policy decisions.</li>
+                                <li><strong>Controller of Examinations</strong> – Conduct of all university exams.</li>
+                                <li><strong>Additional Controllers</strong> – Support for UG, PG & autonomous programs.</li>
+                                <li><strong>Exam Assistants & Data Entry</strong> – Hall-tickets, marks entry, records.</li>
+                                <li><strong>Department Coordinators</strong> – Liaison between departments & exam cell.</li>
+                            </ul>
+
+                            <div class="pill-row">
+                                <span class="mini-pill">Central valuation</span>
+                                <span class="mini-pill">Confidential paper setting</span>
+                                <span class="mini-pill">Result processing</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="note">
+                        For complete structure and contact details, please refer to the official MRU
+                        examinations portal.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ROLES -->
+            <div class="card detail-card" id="roles">
+                <div class="card-inner">
+                    <h2>Roles & Responsibilities</h2>
+
+                    <p class="bullet-title">a) Controller of Examinations</p>
+                    <p>
+                        Responsible for the conduct of all university examinations – preparation of
+                        schedules, arranging question papers, coordinating evaluation, publishing results and
+                        issuing grade sheets & certificates.
+                    </p>
+                    <ul class="custom-list">
+                        <li>Direct control over confidential section, stores, records & exam IT cell.</li>
+                        <li>Ensures safe custody of question papers, answer booklets and mark statements.</li>
+                        <li>Approves exam timetables and academic calendars related to examinations.</li>
+                    </ul>
+
+                    <p class="bullet-title">b) Additional Controllers</p>
+                    <p>
+                        Assist the Controller in managing specific programs / schools and are responsible for:
+                    </p>
+                    <ul class="custom-list">
+                        <li>Preparation of exam schedules in consultation with departments.</li>
+                        <li>Supervising staff in exam sections and coordinating valuation work.</li>
+                        <li>Ensuring timely communication with HoDs and coordinators.</li>
+                    </ul>
+
+                    <p class="bullet-title">c) Examination Assistants</p>
+                    <ul class="custom-list">
+                        <li>Preparation & printing of answer booklets and exam stationery.</li>
+                        <li>Maintenance of inward / outward registers, hall-ticket and attendance records.</li>
+                        <li>Data entry of internal & external marks in the exam portal.</li>
+                    </ul>
+
+                    <p class="bullet-title">d) Department Coordinators</p>
+                    <ul class="custom-list">
+                        <li>Co-ordinate question paper setting and moderation.</li>
+                        <li>Ensure timely submission of internal marks and attendance.</li>
+                        <li>Act as a single point of contact between department and exam branch.</li>
+                    </ul>
+
+                    <p class="note">
+                        These roles ensure that examinations are conducted fairly, securely and strictly as per regulations.
+                    </p>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div class="card detail-card" id="notifications">
+                <div class="card-inner">
+                    <h2>Examination Notifications</h2>
+                    <p>
+                        Latest notifications regarding regular & supplementary examinations, revaluation and
+                        fee payments will appear here.
+                    </p>
+
+                    <table class="link-table">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Program</th>
+                            <th>Notification</th>
+                            <th>Link</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>March 2025</td>
+                            <td>B.Tech (R20)</td>
+                            <td>Supply RV Notification – UG</td>
+                            <td><a href="hi" target="_blank">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>June 2025</td>
+                            <td>M.Tech</td>
+                            <td>End Semester Examination Notification</td>
+                            <td><a href="hi" target="_blank">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>July 2025</td>
+                            <td>SoE</td>
+                            <td>Challenge Valuation Notification</td>
+                            <td><a href="hi" target="_blank">View</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="note">
+                        Note: Replace the placeholder links (<code>hi</code>) with actual PDF URLs from the official
+                        exam portal when available.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SCHEDULE -->
+            <div class="card detail-card" id="schedule">
+                <div class="card-inner">
+                    <h2>Examination Schedule</h2>
+                    <p>
+                        Detailed day-wise timetables for mid-terms, end-semester and supplementary exams are
+                        published before the exam session.
+                    </p>
+
+                    <button class="primary-btn"
+                            onclick="window.open('https://www.mallareddyuniversity.ac.in/examinations','_blank')">
+                        🗓️ Open Official Exam Schedule
+                    </button>
+
+                    <div class="pill-row">
+                        <span class="mini-pill">Mid-term Timetable</span>
+                        <span class="mini-pill">End-Semester Timetable</span>
+                        <span class="mini-pill">Practical Schedules</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTS -->
+            <div class="card detail-card" id="results">
+                <div class="card-inner">
+                    <h2>Results</h2>
+                    <p>
+                        Results are declared online after completion of valuation and approval by the
+                        competent authorities. Students can also apply for revaluation / photocopy of
+                        answer scripts within the notified dates.
+                    </p>
+
+                    <button class="primary-btn"
+                            onclick="window.open('https://www.mallareddyuniversity.ac.in/examinations','_blank')">
+                        📄 Go to Results Portal
+                    </button>
+
+                    <p class="note">
+                        Use your hall-ticket / university ID to view your individual semester results.
+                    </p>
+                </div>
+            </div>
+
+            <!-- DOWNLOADS -->
+            <div class="card detail-card" id="downloads">
+                <div class="card-inner">
+                    <h2>Downloads</h2>
+                    <p>
+                        Download important forms and documents related to examinations.
+                    </p>
+
+                    <table class="link-table">
+                        <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Purpose</th>
+                            <th>Download</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>Revaluation Application Form</td>
+                            <td>Apply for revaluation / recounting</td>
+                            <td><a href="hi" target="_blank">Download</a></td>
+                        </tr>
+                        <tr>
+                            <td>Hall-Ticket Guidelines</td>
+                            <td>Instructions for students appearing for exams</td>
+                            <td><a href="hi" target="_blank">Download</a></td>
+                        </tr>
+                        <tr>
+                            <td>Malpractice Rules</td>
+                            <td>Code of conduct & penalties</td>
+                            <td><a href="hi" target="_blank">Download</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="note">
+                        Replace the placeholder download links with actual PDF URLs when you have them.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const detailCards = document.querySelectorAll('.detail-card');
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+
+            // active state for tabs
+            tabButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // show / hide sections
+            detailCards.forEach(card => {
+                card.classList.toggle('active', card.id === targetId);
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

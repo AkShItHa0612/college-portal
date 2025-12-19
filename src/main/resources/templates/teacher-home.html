@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Teacher Dashboard | MRU</title>
+    <meta charset="UTF-8" />
+
+    <style>
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at 0 0, rgba(244,114,182,0.14), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(234,179,8,0.18), transparent 55%),
+                linear-gradient(135deg,#f5f3ff,#f9fafb,#fefce8);
+            min-height:100vh;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            background:linear-gradient(90deg,#020617,#4c1d95,#ea580c);
+            color:#f9fafb;
+            padding:14px 26px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            box-shadow:0 4px 16px rgba(15,23,42,0.6);
+        }
+        .navbar-left h2 {
+            margin:0;
+            font-size:22px;
+            letter-spacing:0.5px;
+        }
+        .navbar-left small{
+            font-size:11px;
+            opacity:.8;
+        }
+
+        .navbar-right{
+            display:flex;
+            align-items:center;
+            gap:14px;
+            font-size:13px;
+        }
+        .navbar-right span {
+            opacity:0.9;
+        }
+        .navbar-right a {
+            color:#0f172a;
+            text-decoration:none;
+            font-weight:bold;
+            background:#facc15;
+            padding:7px 14px;
+            border-radius:999px;
+            font-size:13px;
+            box-shadow:0 4px 10px rgba(234,179,8,0.6);
+            transition:.18s;
+        }
+        .navbar-right a:hover {
+            background:#f97316;
+            color:#fff;
+            box-shadow:0 6px 16px rgba(249,115,22,0.7);
+        }
+
+        /* ===== PAGE BODY ===== */
+        .container {
+            max-width:1100px;
+            margin:24px auto 40px;
+            padding:0 18px 40px;
+        }
+
+        .page-title {
+            font-size:24px;
+            font-weight:700;
+            margin-bottom:6px;
+            color:#111827;
+        }
+
+        .sub-text {
+            color:#6b7280;
+            margin-bottom:18px;
+            font-size:13px;
+        }
+
+        /* quick info strip */
+        .info-strip{
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-bottom:24px;
+        }
+        .info-pill{
+            flex:1 1 180px;
+            min-width:180px;
+            padding:9px 14px;
+            border-radius:999px;
+            font-size:12px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            color:#111827;
+        }
+        .pill-1{background:rgba(216,180,254,0.95);}
+        .pill-2{background:rgba(254,215,170,0.95);}
+        .pill-3{background:rgba(252,231,243,0.98);}
+        .pill-label{opacity:.8;}
+        .pill-value{font-weight:700;}
+
+        /* ===== CARD GRID ===== */
+        .grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+            gap:20px;
+        }
+
+        .card {
+            background:rgba(255,255,255,0.97);
+            border-radius:16px;
+            padding:18px 18px 16px;
+            box-shadow:0 4px 16px rgba(15,23,42,0.12);
+            cursor:pointer;
+            transition:transform 0.2s ease, box-shadow 0.2s ease, border-color .2s;
+            border:1px solid rgba(148,163,184,0.55);
+            position:relative;
+            overflow:hidden;
+        }
+        .card::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            background:radial-gradient(circle at 0 0, rgba(244,114,182,0.22), transparent 55%);
+            opacity:0;
+            transition:.2s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35);
+        }
+        .card:hover::before{
+            opacity:1;
+        }
+        .card.active{
+            border-color:#f97316;
+            box-shadow:0 0 0 1px rgba(249,115,22,0.6), 0 10px 24px rgba(15,23,42,0.25);
+        }
+
+        .card-icon{
+            width:34px;
+            height:34px;
+            border-radius:12px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:18px;
+            margin-bottom:8px;
+            position:relative;
+            z-index:1;
+        }
+        .icon-blue{background:#eff6ff;color:#1d4ed8;}
+        .icon-green{background:#ecfdf3;color:#15803d;}
+        .icon-amber{background:#fffbeb;color:#b45309;}
+        .icon-rose{background:#fff1f2;color:#be123c;}
+
+        .card-title {
+            font-size:17px;
+            margin-bottom:6px;
+            font-weight:700;
+            color:#0f172a;
+            position:relative;
+            z-index:1;
+        }
+
+        .card-desc {
+            font-size:13px;
+            color: #6b7280;
+            position:relative;
+            z-index:1;
+        }
+
+        .chip {
+            display:inline-block;
+            font-size:11px;
+            padding:3px 8px;
+            border-radius:999px;
+            background:#e5e7eb;
+            margin-top:8px;
+            position:relative;
+            z-index:1;
+        }
+
+        .card-footer{
+            margin-top:12px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            font-size:11px;
+            color:#9ca3af;
+            position:relative;
+            z-index:1;
+        }
+        .card-footer span strong{
+            color:#4b5563;
+        }
+        .open-link{
+            font-weight:600;
+            color:#7c2d12;
+        }
+
+        /* ===== MODULE CONTENT AREA ===== */
+        .module-wrapper{
+            margin-top:28px;
+        }
+        .module-box{
+            background:rgba(255,255,255,0.98);
+            border-radius:16px;
+            padding:20px 20px 24px;
+            box-shadow:0 4px 18px rgba(15,23,42,0.15);
+            border:1px solid rgba(148,163,184,0.4);
+        }
+        .module-title{
+            font-size:18px;
+            font-weight:700;
+            margin-bottom:8px;
+            color:#111827;
+        }
+        .module-sub{
+            font-size:13px;
+            color:#6b7280;
+            margin-bottom:18px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:8px;
+            font-size:13px;
+        }
+        th, td{
+            padding:8px 6px;
+            text-align:left;
+        }
+        thead{
+            background:#e5e7eb;
+        }
+        tbody tr:nth-child(even){
+            background:#f9fafb;
+        }
+
+        .small-input{
+            padding:6px 8px;
+            border-radius:6px;
+            border:1px solid #cbd5f5;
+            font-size:13px;
+            width:100%;
+        }
+        .btn-primary{
+            background:#2563eb;
+            color:#fff;
+            border:none;
+            padding:7px 14px;
+            border-radius:8px;
+            font-size:13px;
+            cursor:pointer;
+            margin-top:10px;
+        }
+        .btn-primary:hover{
+            background:#1d4ed8;
+        }
+        .status-pill{
+            display:inline-block;
+            padding:3px 8px;
+            border-radius:999px;
+            font-size:11px;
+        }
+        .status-open{background:#fee2e2;color:#b91c1c;}
+        .status-progress{background:#fef3c7;color:#b45309;}
+        .status-done{background:#dcfce7;color:#166534;}
+
+        .query-card{
+            border-bottom:1px solid #e5e7eb;
+            padding:8px 4px 10px;
+        }
+        .query-meta{
+            font-size:11px;
+            color:#6b7280;
+        }
+        .query-actions button{
+            border:none;
+            border-radius:999px;
+            font-size:11px;
+            padding:4px 8px;
+            cursor:pointer;
+            margin-right:6px;
+            margin-top:6px;
+        }
+        .btn-ghost{
+            background:#f3f4f6;
+        }
+        .btn-ghost:hover{
+            background:#e5e7eb;
+        }
+
+        @media(max-width:720px){
+            .navbar{
+                flex-direction:column;
+                align-items:flex-start;
+                gap:6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="navbar-left">
+        <h2>Teacher Portal</h2>
+        <small>Manage your classes, assessments & students in one place.</small>
+    </div>
+    <div class="navbar-right">
+        <span th:text="${email}">teacher@mru.com</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-title">Dashboard</div>
+    <div class="sub-text">
+        Quick actions for your day – click a tile to open its panel below.
+    </div>
+
+    <!-- quick stats -->
+    <div class="info-strip">
+        <div class="info-pill pill-1">
+            <span class="pill-label">Today’s Classes</span>
+            <span class="pill-value">3</span>
+        </div>
+        <div class="info-pill pill-2">
+            <span class="pill-label">Pending Evaluations</span>
+            <span class="pill-value">8</span>
+        </div>
+        <div class="info-pill pill-3">
+            <span class="pill-label">Student Queries</span>
+            <span class="pill-value">5 open</span>
+        </div>
+    </div>
+
+    <!-- main tiles -->
+    <div class="grid">
+        <!-- My Classes -->
+        <div class="card" data-module="classes">
+            <div class="card-icon icon-blue">📚</div>
+            <div class="card-title">My Classes</div>
+            <div class="card-desc">
+                View all classes assigned to you, daily schedule, and student list.
+            </div>
+            <span class="chip">CSE · ECE · AI &amp; DS</span>
+            <div class="card-footer">
+                <span><strong>Next:</strong> CSE-A · 10:00 AM</span>
+                <span class="open-link">Expand &rsaquo;</span>
+            </div>
+        </div>
+
+        <!-- Upload Marks -->
+        <div class="card" data-module="marks">
+            <div class="card-icon icon-green">📝</div>
+            <div class="card-title">Upload Marks</div>
+            <div class="card-desc">
+                Enter internal marks, upload lab evaluations, and lock grades for exams.
+            </div>
+            <span class="chip">CIA · Mid Exams · Labs</span>
+            <div class="card-footer">
+                <span><strong>Due:</strong> CIA-2 by Fri</span>
+                <span class="open-link">Expand &rsaquo;</span>
+            </div>
+        </div>
+
+        <!-- Attendance -->
+        <div class="card" data-module="attendance">
+            <div class="card-icon icon-amber">📊</div>
+            <div class="card-title">Attendance</div>
+            <div class="card-desc">
+                Mark today’s attendance and review shortage reports for each section.
+            </div>
+            <span class="chip">Daily · Monthly · Shortage</span>
+            <div class="card-footer">
+                <span><strong>Status:</strong> 1 class pending</span>
+                <span class="open-link">Expand &rsaquo;</span>
+            </div>
+        </div>
+
+        <!-- Student Queries -->
+        <div class="card" data-module="queries">
+            <div class="card-icon icon-rose">💬</div>
+            <div class="card-title">Student Queries</div>
+            <div class="card-desc">
+                Track doubts, requests and grievances submitted by your students.
+            </div>
+            <span class="chip">Open · In Progress · Resolved</span>
+            <div class="card-footer">
+                <span><strong>New:</strong> 2 since yesterday</span>
+                <span class="open-link">Expand &rsaquo;</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE CONTENT AREA -->
+    <div class="module-wrapper">
+        <div id="moduleContent" class="module-box">
+            <div class="module-title">Welcome, Teacher 👩‍🏫</div>
+            <div class="module-sub">
+                Select any tile above to view classes, upload marks, mark attendance, or respond to student queries.
+            </div>
+            <p style="font-size:13px;color:#6b7280;">
+                Tip: This section updates without changing the page, so you can quickly switch between tasks.
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== HIDDEN MODULES ===== -->
+
+    <!-- My Classes -->
+    <div id="module-classes" style="display:none;">
+        <div class="module-title">My Classes – Today’s Schedule</div>
+        <div class="module-sub">
+            Overview of your scheduled classes and quick student count.
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Course</th>
+                    <th>Year / Section</th>
+                    <th>Room</th>
+                    <th>Students</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>09:00 – 10:00</td>
+                    <td>Data Structures</td>
+                    <td>II CSE-A</td>
+                    <td>IT-301</td>
+                    <td>62</td>
+                </tr>
+                <tr>
+                    <td>10:00 – 11:00</td>
+                    <td>Operating Systems</td>
+                    <td>III CSE-B</td>
+                    <td>CS-204</td>
+                    <td>58</td>
+                </tr>
+                <tr>
+                    <td>02:00 – 03:00</td>
+                    <td>Python Programming Lab</td>
+                    <td>I CSE-C</td>
+                    <td>LAB-01</td>
+                    <td>30</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Upload Marks -->
+    <div id="module-marks" style="display:none;">
+        <div class="module-title">Upload Internal Marks</div>
+        <div class="module-sub">
+            Choose course and enter marks. (Demo only – this doesn’t hit backend.)
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+            <div>
+                <label style="font-size:12px;color:#4b5563;">Course</label><br/>
+                <select id="marksCourse" class="small-input">
+                    <option>Data Structures</option>
+                    <option>Operating Systems</option>
+                    <option>DBMS</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-size:12px;color:#4b5563;">Roll Number</label><br/>
+                <input id="marksRoll" class="small-input" placeholder="MRU23CSE105"/>
+            </div>
+            <div>
+                <label style="font-size:12px;color:#4b5563;">Marks (out of 25)</label><br/>
+                <input id="marksValue" type="number" min="0" max="25" class="small-input" placeholder="20"/>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="saveMarks()">💾 Save Marks</button>
+        <p id="marksMessage" style="font-size:12px;color:#16a34a;margin-top:8px;display:none;">
+            Marks saved (demo) ✔
+        </p>
+    </div>
+
+    <!-- Attendance -->
+    <div id="module-attendance" style="display:none;">
+        <div class="module-title">Mark Attendance</div>
+        <div class="module-sub">
+            Select students present for <strong>II CSE-A – Data Structures</strong>.
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Present?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>MRU23CSE101</td>
+                    <td>Akshitha P</td>
+                    <td><input type="checkbox" class="att-check" checked></td>
+                </tr>
+                <tr>
+                    <td>MRU23CSE102</td>
+                    <td>Srinija B</td>
+                    <td><input type="checkbox" class="att-check" checked></td>
+                </tr>
+                <tr>
+                    <td>MRU23CSE103</td>
+                    <td>Athwika G</td>
+                    <td><input type="checkbox" class="att-check"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button class="btn-primary" onclick="saveAttendance()">✅ Save Attendance</button>
+        <p id="attMessage" style="font-size:12px;color:#16a34a;margin-top:8px;display:none;">
+            Attendance saved (demo) ✔
+        </p>
+    </div>
+
+    <!-- Student Queries -->
+    <div id="module-queries" style="display:none;">
+        <div class="module-title">Student Queries</div>
+        <div class="module-sub">
+            Update the status of student queries as you resolve them.
+        </div>
+
+        <div class="query-card" data-status="open">
+            <div style="font-size:14px;font-weight:600;">Re-evaluation request – CIA 1</div>
+            <div class="query-meta">
+                MRU23CSE105 · Data Structures · 08 Dec 2025
+            </div>
+            <span class="status-pill status-open">Open</span>
+            <div class="query-actions">
+                <button class="btn-ghost" onclick="setQueryStatus(this,'progress')">Mark In Progress</button>
+                <button class="btn-ghost" onclick="setQueryStatus(this,'done')">Mark Resolved</button>
+            </div>
+        </div>
+
+        <div class="query-card" data-status="progress">
+            <div style="font-size:14px;font-weight:600;">Attendance shortage clarification</div>
+            <div class="query-meta">
+                MRU23CSE118 · OS · 07 Dec 2025
+            </div>
+            <span class="status-pill status-progress">In Progress</span>
+            <div class="query-actions">
+                <button class="btn-ghost" onclick="setQueryStatus(this,'done')">Mark Resolved</button>
+            </div>
+        </div>
+
+        <div class="query-card" data-status="done">
+            <div style="font-size:14px;font-weight:600;">Lab marks update</div>
+            <div class="query-meta">
+                MRU23CSE130 · Python Lab · 05 Dec 2025
+            </div>
+            <span class="status-pill status-done">Resolved</span>
+            <div class="query-actions">
+                <button class="btn-ghost" onclick="setQueryStatus(this,'open')">Re-open</button>
+            </div>
+        </div>
+    </div>
+
+</div> <!-- /container -->
+
+<script>
+    // Handle card clicks -> show module below
+    const cards = document.querySelectorAll(".card");
+    const moduleContent = document.getElementById("moduleContent");
+
+    function showModule(id){
+        // remove active state from cards
+        cards.forEach(c => c.classList.remove("active"));
+        // find card with that module
+        const activeCard = document.querySelector('.card[data-module="'+id+'"]');
+        if(activeCard){
+            activeCard.classList.add("active");
+        }
+
+        // load corresponding hidden div
+        const src = document.getElementById("module-" + id);
+        if(src){
+            moduleContent.innerHTML = src.innerHTML;
+        }
+    }
+
+    cards.forEach(card => {
+        card.addEventListener("click", () => {
+            const mod = card.getAttribute("data-module");
+            if(mod){
+                showModule(mod);
+            }
+        });
+    });
+
+    // ===== Marks save demo =====
+    function saveMarks(){
+        const roll = document.getElementById("marksRoll").value.trim();
+        const marks = document.getElementById("marksValue").value.trim();
+        const msg = document.getElementById("marksMessage");
+
+        if(roll === "" || marks === ""){
+            alert("Please enter roll number and marks.");
+            return;
+        }
+        msg.style.display = "block";
+        msg.textContent = "Marks saved for " + roll + " (demo only) ✔";
+    }
+
+    // ===== Attendance save demo =====
+    function saveAttendance(){
+        const checks = document.querySelectorAll(".att-check");
+        let present = 0;
+        checks.forEach(ch => { if(ch.checked) present++; });
+        const msg = document.getElementById("attMessage");
+        msg.style.display = "block";
+        msg.textContent = "Attendance saved: " + present + " present (demo only) ✔";
+    }
+
+    // ===== Query status toggle =====
+    function setQueryStatus(btn, status){
+        const card = btn.closest(".query-card");
+        const pill = card.querySelector(".status-pill");
+
+        card.dataset.status = status;
+        pill.className = "status-pill"; // reset
+        if(status === "open"){
+            pill.classList.add("status-open");
+            pill.textContent = "Open";
+        } else if(status === "progress"){
+            pill.classList.add("status-progress");
+            pill.textContent = "In Progress";
+        } else {
+            pill.classList.add("status-done");
+            pill.textContent = "Resolved";
+        }
+    }
+</script>
+
+</body>
+</html>

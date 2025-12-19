@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Academics | University Portal</title>
+
+    <style>
+        body{
+            margin:0;
+            font-family:Arial, sans-serif;
+            /* ✨ Layered soft background */
+            background:
+                radial-gradient(circle at 0 0, rgba(59,130,246,0.18), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(129,140,248,0.18), transparent 55%),
+                linear-gradient(135deg,#eef2ff,#f9fafb,#e0f2fe);
+            min-height:100vh;
+        }
+
+        /* ===== HERO ===== */
+        .hero{
+            background:linear-gradient(135deg,#0f172a,#1d4ed8,#06b6d4);
+            background-size:200% 200%;
+            animation:heroGradient 12s ease-in-out infinite;
+            height:220px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            color:white;
+            text-align:center;
+            padding:0 20px;
+            position:relative;
+            overflow:hidden;
+        }
+        /* soft glow circles in hero */
+        .hero::before,
+        .hero::after{
+            content:"";
+            position:absolute;
+            width:220px;
+            height:220px;
+            border-radius:50%;
+            filter:blur(40px);
+            opacity:0.35;
+            pointer-events:none;
+        }
+        .hero::before{
+            background:#38bdf8;
+            top:-60px;
+            left:10%;
+        }
+        .hero::after{
+            background:#a855f7;
+            bottom:-70px;
+            right:12%;
+        }
+
+        .hero h1{
+            font-size:32px;
+            margin:0;
+            letter-spacing:0.5px;
+            position:relative;
+            z-index:1;
+        }
+        .hero p{
+            font-size:15px;
+            margin-top:8px;
+            opacity:.9;
+            position:relative;
+            z-index:1;
+        }
+
+        @keyframes heroGradient{
+            0%{background-position:0% 0%;}
+            50%{background-position:100% 50%;}
+            100%{background-position:0% 0%;}
+        }
+
+        /* MAIN WRAPPER */
+        .container{
+            padding:40px 20px 60px;
+        }
+
+        .inner{
+            max-width:1100px;
+            margin:0 auto;
+            position:relative;
+            z-index:1;
+        }
+
+        .heading{
+            text-align:center;
+            font-size:26px;
+            font-weight:bold;
+            color:#0f172a;
+        }
+        .subtext{
+            text-align:center;
+            color:#64748b;
+            margin-top:5px;
+            margin-bottom:15px;
+        }
+
+        /* ==== Stats strip ==== */
+        .stats-strip{
+            display:flex;
+            justify-content:center;
+            gap:30px;
+            margin-bottom:30px;
+            flex-wrap:wrap;
+        }
+        .stat-item{
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            min-width:110px;
+        }
+        .stat-number{
+            font-size:20px;
+            font-weight:bold;
+            color:#1d4ed8;
+        }
+        .stat-label{
+            font-size:12px;
+            color:#6b7280;
+            text-transform:uppercase;
+            letter-spacing:0.06em;
+            margin-top:3px;
+        }
+
+        /* ===== Branch Grid ===== */
+        .branch-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+            gap:18px;
+        }
+        .branch-card{
+            background:rgba(255,255,255,0.96);
+            padding:18px;
+            text-align:center;
+            border-radius:14px;
+            cursor:pointer;
+            font-weight:bold;
+            transition:
+                transform .25s,
+                box-shadow .25s,
+                background .25s,
+                color .25s,
+                border-color .25s;
+            border:2px solid transparent;
+            box-shadow:0 3px 14px rgba(15,23,42,0.08);
+            position:relative;
+            overflow:hidden;
+        }
+        .branch-icon{
+            font-size:22px;
+            margin-bottom:6px;
+            position:relative;
+            z-index:1;
+        }
+        .branch-card h3{
+            margin:0;
+            color:#0f172a;
+            font-size:18px;
+            position:relative;
+            z-index:1;
+        }
+        /* glow gradient layer */
+        .branch-card::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            background:linear-gradient(135deg,#2563eb,#06b6d4,#a855f7);
+            opacity:0;
+            transition:opacity .25s;
+        }
+        .branch-card:hover{
+            transform:translateY(-5px) scale(1.03);
+            box-shadow:0 12px 26px rgba(15,23,42,0.25);
+            border-color:#2563eb;
+        }
+        .branch-card:hover::before{
+            opacity:1;
+        }
+        .branch-card:hover h3{
+            color:#ffffff;
+        }
+        .branch-card:hover .branch-icon{
+            color:#ffffff;
+        }
+        .branch-card.active{
+            border-color:#2563eb;
+            box-shadow:
+                0 0 0 1px rgba(37,99,235,0.35),
+                0 10px 22px rgba(15,23,42,0.2);
+        }
+
+        /* ===== Sections ===== */
+        .section{
+            background:rgba(255,255,255,0.97);
+            padding:25px;
+            border-radius:14px;
+            margin-top:40px;
+            box-shadow:0 4px 18px rgba(15,23,42,0.08);
+            position:relative;
+            overflow:hidden;
+        }
+        /* rainbow strip on top of each card-section */
+        .section::before{
+            content:"";
+            position:absolute;
+            top:0;
+            left:0;
+            width:100%;
+            height:3px;
+            background:linear-gradient(90deg,#2563eb,#06b6d4,#f97316,#a855f7);
+        }
+        .section h2{
+            margin:8px 0 10px;
+            color:#111827;
+            font-size:22px;
+        }
+        .section p{
+            color:#374151;
+            line-height:1.7;
+            font-size:15px;
+        }
+
+        /* ===== Buttons ===== */
+        .primary-btn{
+            background:#2563eb;
+            color:white;
+            border:none;
+            padding:9px 16px;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:14px;
+            font-weight:bold;
+            margin-top:10px;
+            box-shadow:0 4px 10px rgba(37,99,235,0.35);
+            transition:transform .2s, box-shadow .2s, background .2s;
+        }
+        .primary-btn:hover{
+            background:#1e4fc4;
+            transform:translateY(-1px);
+            box-shadow:0 7px 18px rgba(37,99,235,0.45);
+        }
+
+        .btn-row{
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+            margin-top:15px;
+        }
+
+        .tag{
+            background:#e0edff;
+            color:#1d4ed8;
+            padding:4px 10px;
+            font-size:12px;
+            border-radius:999px;
+            margin-top:8px;
+            display:none;
+        }
+
+        @media(max-width:800px){
+            .container{padding:30px 15px 50px;}
+            .hero h1{font-size:26px;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Academics at Malla Reddy University</h1>
+    <p>Choice-based curriculum, industry-supported learning & innovation driven education.</p>
+</div>
+
+<div class="container">
+    <div class="inner">
+
+        <div class="heading">Programs & Courses Offered</div>
+        <div class="subtext">Explore departments, syllabus & course structure</div>
+
+        <!-- 📊 Stats strip -->
+        <div class="stats-strip">
+            <div class="stat-item">
+                <span class="stat-number">15+</span>
+                <span class="stat-label">Programs</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">200+</span>
+                <span class="stat-label">Faculty</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">5000+</span>
+                <span class="stat-label">Students</span>
+            </div>
+        </div>
+
+        <!-- Branch Grid -->
+        <div class="branch-grid" id="branchGrid">
+            <div class="branch-card" data-branch="CSE">
+                <div class="branch-icon">💻</div>
+                <h3>CSE</h3>
+            </div>
+            <div class="branch-card" data-branch="CSE – AIML">
+                <div class="branch-icon">🤖</div>
+                <h3>CSE – AIML</h3>
+            </div>
+            <div class="branch-card" data-branch="CSE – Data Science">
+                <div class="branch-icon">📊</div>
+                <h3>CSE – Data Science</h3>
+            </div>
+            <div class="branch-card" data-branch="CSE – Cyber Security">
+                <div class="branch-icon">🔐</div>
+                <h3>CSE – Cyber Security</h3>
+            </div>
+            <div class="branch-card" data-branch="CSE – IoT">
+                <div class="branch-icon">🌐</div>
+                <h3>CSE – IoT</h3>
+            </div>
+            <div class="branch-card" data-branch="CSE – IT">
+                <div class="branch-icon">🧩</div>
+                <h3>CSE – IT</h3>
+            </div>
+            <div class="branch-card" data-branch="ECE">
+                <div class="branch-icon">📡</div>
+                <h3>ECE</h3>
+            </div>
+            <div class="branch-card" data-branch="VR & AR">
+                <div class="branch-icon">🕶️</div>
+                <h3>VR / AR</h3>
+            </div>
+            <div class="branch-card" data-branch="Blockchain Technology">
+                <div class="branch-icon">⛓️</div>
+                <h3>Blockchain Technology</h3>
+            </div>
+        </div>
+
+        <!-- Academic Excellence -->
+        <div class="section">
+            <h2>Academic Excellence</h2>
+            <p>
+                MRU follows an outcome-based, industry integrated curriculum ensuring hands-on learning.
+                Students build strong foundations through labs, research, hackathons & real time projects.
+            </p>
+            <p>
+                Project based learning, internship integration, technical clubs & workshops enhance
+                engineering abilities preparing students for global workforce.
+            </p>
+        </div>
+
+        <!-- Regulations section -->
+        <div class="section">
+            <h2>Academic Regulations</h2>
+            <p>Complete regulations including grading, credits, attendance & examination policies.</p>
+
+            <button class="primary-btn"
+                onclick="window.open('https://admissions.mallareddyuniversity.ac.in/application-for-admission-for-the-academic-year-2025-26','_blank')">
+                📄 Download Regulations PDF
+            </button>
+
+            <span class="tag">UG & PG Programs</span>
+        </div>
+
+        <!-- Syllabus Section -->
+        <div class="section" id="syllabusSection">
+            <h2>Syllabus & Course Structure</h2>
+            <p id="selectedBranchText">Select a program to continue.</p>
+
+            <button class="primary-btn" onclick="openSyllabus()">📘 View Syllabus Docs</button>
+
+            <span class="tag" id="branchTag"></span>
+        </div>
+
+        <!-- Vision -->
+        <div class="section">
+            <h2>Our Academic Vision</h2>
+            <p>
+                To nurture technically proficient & innovative graduates who contribute
+                to research, entrepreneurship & society while upholding strong ethical values.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    /* Branch → Department Page URLs */
+    const branchLinks = {
+        "CSE": "https://www.mallareddyuniversity.ac.in/soe/cse/department-home",
+        "CSE – AIML": "https://www.mallareddyuniversity.ac.in/soe/aiml/department-home",
+        "CSE – Data Science": "https://www.mallareddyuniversity.ac.in/soe/datasci/department-home",
+        "CSE – Cyber Security": "https://www.mallareddyuniversity.ac.in/soe/cyber/department-home",
+        "CSE – IoT": "https://www.mallareddyuniversity.ac.in/soe/iot/department-home",
+        "CSE – IT": "https://www.mallareddyuniversity.ac.in/soe/it/department-home",
+        "ECE": "https://www.mallareddyuniversity.ac.in/soe/ece/department-home",
+        "VR & AR": "https://www.mallareddyuniversity.ac.in/soe/vrar/department-home",
+        /* Blockchain → same as CSE – AIML */
+        "Blockchain Technology": "https://www.mallareddyuniversity.ac.in/soe/aiml/department-home"
+    };
+
+    let currentBranch = null;
+    const cards = document.querySelectorAll('.branch-card');
+    const text = document.getElementById('selectedBranchText');
+    const tag = document.getElementById('branchTag');
+
+    cards.forEach(card=>{
+        card.onclick=()=>{
+            cards.forEach(c=>c.classList.remove("active"));
+            card.classList.add("active");
+
+            currentBranch = card.dataset.branch;
+            text.textContent = "Selected: " + currentBranch + " — Click 'View Syllabus Docs' to open.";
+            tag.style.display = "inline-block";
+            tag.textContent = currentBranch;
+
+            document.getElementById('syllabusSection')
+                .scrollIntoView({ behavior:'smooth'});
+        };
+    });
+
+    function openSyllabus(){
+        if(!currentBranch){
+            alert("Please select a branch first");
+            return;
+        }
+        window.open(branchLinks[currentBranch], "_blank");
+    }
+</script>
+</body>
+</html>

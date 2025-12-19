@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Academics | Student Portal</title>
+
+    <style>
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+        }
+        body{
+            font-family: Arial, sans-serif;
+            margin:0;
+            /* new palette: teal + orange */
+            background:
+                radial-gradient(circle at 0 0, rgba(45,212,191,0.2), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(249,115,22,0.18), transparent 55%),
+                linear-gradient(135deg,#f5f5f4,#e5e7eb,#ecfdf5);
+            min-height:100vh;
+        }
+
+        /* ===== TOP BAR ===== */
+        .top{
+            background:linear-gradient(90deg,#022c22,#047857,#f97316);
+            color:white;
+            padding:16px 26px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            box-shadow:0 4px 16px rgba(15,23,42,0.5);
+        }
+        .top-title{
+            font-size:20px;
+            font-weight:700;
+        }
+        .top-sub{
+            font-size:12px;
+            opacity:.9;
+        }
+        .top a{
+            color:white;
+            text-decoration:none;
+            font-size:13px;
+            font-weight:600;
+            padding:7px 12px;
+            border-radius:999px;
+            border:1px solid rgba(248,250,252,0.4);
+            backdrop-filter:blur(4px);
+            transition:.18s;
+        }
+        .top a:hover{
+            background:rgba(248,250,252,0.15);
+        }
+
+        /* ===== LAYOUT ===== */
+        .content{
+            max-width:1100px;
+            margin:24px auto 40px;
+            padding:0 18px 40px;
+        }
+
+        .heading{
+            font-size:24px;
+            font-weight:bold;
+            color:#111827;
+        }
+        .subtext{
+            font-size:13px;
+            color:#6b7280;
+            margin-top:4px;
+            margin-bottom:18px;
+        }
+
+        /* quick stats strip */
+        .stats{
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-bottom:22px;
+        }
+        .stat-pill{
+            flex:1 1 150px;
+            min-width:150px;
+            padding:8px 12px;
+            border-radius:999px;
+            font-size:12px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            color:#022c22;
+        }
+        .pill-1{background:rgba(45,212,191,0.85);}
+        .pill-2{background:rgba(254,215,170,0.95);}
+        .pill-3{background:rgba(196,181,253,0.95);}
+        .stat-label{opacity:.8;}
+        .stat-value{font-weight:700;}
+
+        /* ===== TAB BUTTONS ===== */
+        .buttons{
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-bottom:18px;
+        }
+        .btn{
+            padding:9px 16px;
+            border-radius:999px;
+            border:1px solid rgba(148,163,184,0.7);
+            background:rgba(255,255,255,0.9);
+            font-size:13px;
+            font-weight:600;
+            cursor:pointer;
+            color:#022c22;
+            box-shadow:0 2px 8px rgba(15,23,42,0.08);
+            transition:background .2s, transform .2s, box-shadow .2s, border-color .2s, color .2s;
+        }
+        .btn:hover{
+            transform:translateY(-2px);
+            box-shadow:0 8px 18px rgba(15,23,42,0.15);
+            border-color:#059669;
+        }
+        .btn.active{
+            background:#059669;
+            color:white;
+            border-color:#047857;
+            box-shadow:0 8px 18px rgba(5,150,105,0.4);
+        }
+
+        /* ===== PANELS ===== */
+        .box{
+            margin-top:5px;
+            background:rgba(255,255,255,0.97);
+            padding:20px 18px 22px;
+            border-radius:16px;
+            box-shadow:0 4px 18px rgba(15,23,42,0.12);
+            border:1px solid rgba(148,163,184,0.55);
+        }
+        .panel{
+            display:none;
+        }
+        .panel.active{
+            display:block;
+        }
+
+        .box h3{
+            margin-top:0;
+            font-size:18px;
+            color:#111827;
+        }
+        .box p{
+            font-size:13px;
+            color:#4b5563;
+            line-height:1.6;
+        }
+
+        /* table */
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+            font-size:13px;
+        }
+        th, td{
+            padding:8px;
+            text-align:left;
+        }
+        thead{
+            background:#e5e7eb;
+        }
+        td{
+            border-bottom:1px solid #e5e7eb;
+        }
+
+        /* link buttons inside panels */
+        .link-btn{
+            display:inline-block;
+            margin-top:10px;
+            padding:8px 14px;
+            border-radius:999px;
+            background:#f97316;
+            color:white;
+            font-size:12px;
+            font-weight:600;
+            text-decoration:none;
+            box-shadow:0 4px 12px rgba(249,115,22,0.45);
+            transition:.2s;
+        }
+        .link-btn:hover{
+            background:#ea580c;
+            transform:translateY(-1px);
+        }
+
+        .badge{
+            display:inline-block;
+            padding:3px 9px;
+            border-radius:999px;
+            background:#e0f2fe;
+            color:#0369a1;
+            font-size:11px;
+            margin-top:6px;
+        }
+
+        ul.notice-list{
+            margin-top:8px;
+            padding-left:18px;
+            font-size:13px;
+            color:#374151;
+        }
+        ul.notice-list li{
+            margin-bottom:5px;
+        }
+
+        @media(max-width:720px){
+            .top{
+                flex-direction:column;
+                align-items:flex-start;
+                gap:6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="top">
+    <div>
+        <div class="top-title">Academics</div>
+        <div class="top-sub">Quick access to faculty, rules, calendar & syllabus</div>
+    </div>
+    <!-- go back to dashboard -->
+    <a href="/dashboard">⬅ Back to Dashboard</a>
+</div>
+
+<div class="content">
+
+    <div class="heading">CSE Department – Academic Info</div>
+    <div class="subtext">Use the tabs below to switch between sections.</div>
+
+    <!-- small stats strip -->
+    <div class="stats">
+        <div class="stat-pill pill-1">
+            <span class="stat-label">Faculty Members</span>
+            <span class="stat-value" th:text="${#lists.size(facultyList)}">12</span>
+        </div>
+        <div class="stat-pill pill-2">
+            <span class="stat-label">Labs & Specializations</span>
+            <span class="stat-value">6+</span>
+        </div>
+        <div class="stat-pill pill-3">
+            <span class="stat-label">Academic Resources</span>
+            <span class="stat-value">Calendar • Regs • Syllabus</span>
+        </div>
+    </div>
+
+    <!-- Selection buttons -->
+    <div class="buttons">
+        <button class="btn active" data-target="panel-faculty">👩‍🏫 Faculty</button>
+        <button class="btn" data-target="panel-roll">🔢 Roll No. Format</button>
+        <button class="btn" data-target="panel-calendar">🗓 Academic Calendar</button>
+        <button class="btn" data-target="panel-regulations">📜 Regulations</button>
+        <button class="btn" data-target="panel-syllabus">📘 Course Structure</button>
+        <button class="btn" data-target="panel-notify">🔔 Notifications</button>
+    </div>
+
+    <div class="box">
+
+        <!-- ===== FACULTY (DB) ===== -->
+        <div id="panel-faculty" class="panel active">
+            <h3>Faculty List</h3>
+            <p>Teaching & mentoring team for the department.</p>
+            <table>
+                <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Faculty Name</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${facultyList}">
+                    <td th:text="${f.subject}">Data Structures</td>
+                    <td th:text="${f.name}">Dr. Example Name</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ===== ROLL FORMAT ===== -->
+        <div id="panel-roll" class="panel">
+            <h3>Roll Number Format</h3>
+            <p>
+                University roll numbers follow a structured pattern indicating admission year,
+                program, branch and unique student code.
+            </p>
+            <img
+                src="https://static.wixstatic.com/media/6685d7_85a5a6a42e0045ff889fc346cdbcdca8~mv2.jpg/v1/fill/w_808,h_348,al_c,lg_1,q_80,enc_avif,quality_auto/MRU-ROLL%20NO_%20FORMAT.jpg"
+                style="width:100%;border-radius:10px;margin-top:8px;"
+                alt="Roll Number Format">
+            <span class="badge">Reference: MRU Official Format</span>
+        </div>
+
+        <!-- ===== ACADEMIC CALENDAR ===== -->
+        <div id="panel-calendar" class="panel">
+            <h3>Academic Calendar</h3>
+            <p>
+                The academic calendar includes semester start/end dates, exam schedule,
+                holidays and important academic events.
+            </p>
+            <a class="link-btn"
+               href="https://www.mallareddyuniversity.ac.in/_files/ugd/0c0246_214395cf13bb4876a48ed3f7d774720e.pdf"
+               target="_blank">
+                🗓 Open Academic Calendar (PDF)
+            </a>
+        </div>
+
+        <!-- ===== REGULATIONS ===== -->
+        <div id="panel-regulations" class="panel">
+            <h3>Academic Regulations</h3>
+            <p>
+                Academic regulations define credit system, evaluation pattern, grading,
+                promotion rules and degree requirements for all MRU students.
+            </p>
+            <p style="white-space:pre-line;font-size:12px;color:#475569;">
+PRELIMINARY DEFINITIONS & NOMENCLATURES (short view)
+• University – Malla Reddy University, Hyderabad  
+• Program – Degree program such as B.Tech CSE  
+• Credit – Weight given to each course based on contact hours  
+• Semester – Minimum 15 weeks of academic work
+
+For complete details, please refer to the official regulation document.
+            </p>
+            <a class="link-btn"
+               href="https://admissions.mallareddyuniversity.ac.in/application-for-admission-for-the-academic-year-2025-26"
+               target="_blank">
+                📥 Download Full Regulations
+            </a>
+        </div>
+
+        <!-- ===== SYLLABUS / COURSE STRUCTURE ===== -->
+        <div id="panel-syllabus" class="panel">
+            <h3>Course Structure & Syllabus</h3>
+            <p>
+                Open the department pages to view detailed curriculum, semester-wise syllabus,
+                and lab structure.
+            </p>
+            <ul class="notice-list">
+                <li>
+                    <a class="link-btn"
+                       href="https://www.mallareddyuniversity.ac.in/soe/cse/department-home"
+                       target="_blank">CSE Department Syllabus</a>
+                </li>
+                <li style="margin-top:8px;">
+                    <a class="link-btn"
+                       href="https://www.mallareddyuniversity.ac.in/soe/aiml/department-home"
+                       target="_blank">CSE – AIML / Advanced Programs</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- ===== NOTIFICATIONS ===== -->
+        <div id="panel-notify" class="panel">
+            <h3>Academic Notifications</h3>
+            <p>Recent & typical notifications you might see:</p>
+            <ul class="notice-list">
+                <li>Mid-term examinations for B.Tech 3rd year start from <strong>20 Dec 2025</strong>.</li>
+                <li>Last date for revaluation / recounting applications – <strong>05 Jan 2026</strong>.</li>
+                <li>Project review – Phase I scheduled in the <strong>last week of January</strong>.</li>
+            </ul>
+
+            <a class="link-btn"
+               href="https://www.mallareddyuniversity.ac.in/examinations"
+               target="_blank">
+                🔗 View Official Exam Notifications
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // tab switching
+    const buttons = document.querySelectorAll('.btn');
+    const panels  = document.querySelectorAll('.panel');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+
+            // active state for buttons
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // show selected panel
+            panels.forEach(p => {
+                if (p.id === targetId) {
+                    p.classList.add('active');
+                } else {
+                    p.classList.remove('active');
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

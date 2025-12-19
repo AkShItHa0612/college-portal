@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Student Dashboard | MRU Portal</title>
+
+    <style>
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+        }
+        body{
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin:0;
+            /* different palette: purple + coral + mint */
+            background:
+                radial-gradient(circle at 0 0, rgba(244,114,182,0.25), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(34,197,94,0.25), transparent 55%),
+                linear-gradient(135deg,#fef3c7,#fee2e2,#eef2ff);
+            min-height:100vh;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar{
+            background:linear-gradient(90deg,#312e81,#7c2d12);
+            color:white;
+            padding:14px 28px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            box-shadow:0 4px 16px rgba(15,23,42,0.35);
+        }
+        .nav-left h2{
+            margin:0;
+            font-size:20px;
+            display:flex;
+            align-items:center;
+            gap:6px;
+        }
+        .nav-left span.small{
+            font-size:13px;
+            opacity:.9;
+            display:block;
+        }
+        .nav-right{
+            display:flex;
+            align-items:center;
+            gap:18px;
+            font-size:13px;
+        }
+        .nav-email{
+            opacity:.9;
+        }
+        .navbar a{
+            color:white;
+            text-decoration:none;
+            font-weight:600;
+            font-size:13px;
+            padding:7px 12px;
+            border-radius:999px;
+            border:1px solid rgba(248,250,252,0.16);
+            backdrop-filter:blur(4px);
+            transition:.2s;
+        }
+        .navbar a:hover{
+            background:rgba(248,250,252,0.16);
+        }
+        .logout-btn{
+            background:#f97316;
+            border-color:transparent;
+        }
+        .logout-btn:hover{
+            background:#ea580c;
+        }
+
+        /* ===== PAGE BODY ===== */
+        .container{
+            max-width:1100px;
+            margin:24px auto 40px;
+            padding:0 18px 40px;
+        }
+
+        .page-header{
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-end;
+            gap:16px;
+            flex-wrap:wrap;
+        }
+        .page-header h2{
+            font-size:24px;
+            color:#111827;
+        }
+        .page-header p{
+            font-size:13px;
+            color:#6b7280;
+            margin-top:4px;
+        }
+
+        /* quick stats */
+        .stats-row{
+            display:flex;
+            gap:12px;
+            margin-top:18px;
+            flex-wrap:wrap;
+        }
+        .stat-pill{
+            flex:1 1 150px;
+            min-width:150px;
+            padding:9px 12px;
+            border-radius:999px;
+            font-size:12px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            color:#111827;
+        }
+        .stat-pill span.label{
+            opacity:.8;
+        }
+        .stat-pill span.value{
+            font-weight:700;
+        }
+        .pill-purple{background:rgba(165,180,252,0.9);}
+        .pill-green{background:rgba(134,239,172,0.9);}
+        .pill-coral{background:rgba(254,202,202,0.9);}
+
+        /* ===== GRID CARDS ===== */
+        .grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:18px;
+            margin-top:26px;
+        }
+        .card{
+            background:rgba(255,255,255,0.96);
+            padding:18px 18px 20px;
+            border-radius:18px;
+            box-shadow:0 4px 16px rgba(15,23,42,0.08);
+            cursor:pointer;
+            transition:transform .22s, box-shadow .22s, border-color .22s;
+            border:1px solid rgba(148,163,184,0.45);
+            position:relative;
+            overflow:hidden;
+        }
+        .card:hover{
+            transform:translateY(-5px);
+            box-shadow:0 12px 28px rgba(15,23,42,0.25);
+            border-color:#a855f7;
+        }
+        .card::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            background:radial-gradient(circle at 0 0, rgba(244,114,182,0.18), transparent 60%);
+            opacity:0;
+            transition:opacity .22s;
+        }
+        .card:hover::before{
+            opacity:1;
+        }
+        .card-inner{
+            position:relative;
+            z-index:1;
+            display:flex;
+            flex-direction:column;
+            gap:6px;
+        }
+        .card-icon{
+            font-size:26px;
+            margin-bottom:4px;
+        }
+        .card-title{
+            font-weight:700;
+            font-size:15px;
+            color:#111827;
+        }
+        .card-text{
+            font-size:12px;
+            color:#6b7280;
+        }
+
+        /* ===== DETAIL SECTIONS ===== */
+        .section-panel{
+            margin-top:30px;
+            padding:20px 18px 22px;
+            border-radius:18px;
+            background:rgba(255,255,255,0.96);
+            box-shadow:0 4px 18px rgba(15,23,42,0.1);
+            border:1px solid rgba(148,163,184,0.4);
+            display:none;
+        }
+        .section-panel.active{
+            display:block;
+        }
+        .section-panel h3{
+            margin:0 0 10px;
+            font-size:18px;
+            color:#111827;
+        }
+        .section-panel p{
+            font-size:13px;
+            color:#4b5563;
+            margin-bottom:12px;
+        }
+        .link-btn{
+            display:inline-block;
+            margin-top:8px;
+            padding:8px 14px;
+            border-radius:999px;
+            background:#7c3aed;
+            color:white;
+            font-size:12px;
+            font-weight:600;
+            text-decoration:none;
+            box-shadow:0 6px 14px rgba(124,58,237,0.5);
+            transition:.18s;
+        }
+        .link-btn:hover{
+            background:#6d28d9;
+            transform:translateY(-1px);
+        }
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+            font-size:12px;
+        }
+        table th, table td{
+            padding:6px 8px;
+            border-bottom:1px solid #e5e7eb;
+            text-align:left;
+        }
+        table th{
+            background:#f9fafb;
+            font-weight:600;
+        }
+
+        @media(max-width:720px){
+            .page-header{
+                flex-direction:column;
+                align-items:flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="nav-left">
+        <h2>Welcome Student 👩‍🎓</h2>
+        <span class="small">MRU Digital Campus Dashboard</span>
+    </div>
+    <div class="nav-right">
+        <div class="nav-email">
+            <!-- shows logged-in email from controller -->
+            <span th:text="${email}">student@mru.ac.in</span>
+        </div>
+        <a href="/student/academics">Academics</a>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h2>Dashboard Overview</h2>
+            <p>Quick glance at your academics, exams and daily schedule.</p>
+        </div>
+    </div>
+
+    <!-- quick stats (dummy numbers – replace via Thymeleaf later if you want) -->
+    <div class="stats-row">
+        <div class="stat-pill pill-purple">
+            <span class="label">Overall Attendance</span>
+            <span class="value">88%</span>
+        </div>
+        <div class="stat-pill pill-green">
+            <span class="label">CGPA</span>
+            <span class="value">8.7</span>
+        </div>
+        <div class="stat-pill pill-coral">
+            <span class="label">Credits Completed</span>
+            <span class="value">112 / 160</span>
+        </div>
+    </div>
+
+    <!-- MAIN CARDS -->
+    <div class="grid">
+        <div class="card" onclick="showSection('sec-academics')">
+            <div class="card-inner">
+                <div class="card-icon">📚</div>
+                <div class="card-title">Academics</div>
+                <div class="card-text">View faculty, courses & quick access to academic info.</div>
+            </div>
+        </div>
+
+        <div class="card" onclick="showSection('sec-assignments')">
+            <div class="card-inner">
+                <div class="card-icon">📝</div>
+                <div class="card-title">Assignments</div>
+                <div class="card-text">Track pending submissions and uploaded work.</div>
+            </div>
+        </div>
+
+        <div class="card" onclick="showSection('sec-results')">
+            <div class="card-inner">
+                <div class="card-icon">📊</div>
+                <div class="card-title">Results</div>
+                <div class="card-text">Check your recent semester grades & performance.</div>
+            </div>
+        </div>
+
+        <div class="card" onclick="showSection('sec-timetable')">
+            <div class="card-inner">
+                <div class="card-icon">📅</div>
+                <div class="card-title">Time Table</div>
+                <div class="card-text">Daily schedule of classes & labs.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAIL PANELS -->
+    <!-- Academics -->
+    <div id="sec-academics" class="section-panel">
+        <h3>Academics</h3>
+        <p>
+            Access complete academic information including faculty list, branches,
+            and department details.
+        </p>
+        <a class="link-btn" href="/student/academics">Open Academics Page →</a>
+    </div>
+
+    <!-- Assignments -->
+    <div id="sec-assignments" class="section-panel">
+        <h3>Assignments</h3>
+        <p>Sample upcoming assignments (static for now – you can bind from DB later):</p>
+        <table>
+            <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Title</th>
+                <th>Due Date</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Data Structures</td>
+                <td>Sorting Algorithms Report</td>
+                <td>20 Dec 2025</td>
+                <td>Pending</td>
+            </tr>
+            <tr>
+                <td>Operating Systems</td>
+                <td>Process Scheduling Case Study</td>
+                <td>23 Dec 2025</td>
+                <td>In Progress</td>
+            </tr>
+            <tr>
+                <td>DBMS</td>
+                <td>ER Diagram for University DB</td>
+                <td>27 Dec 2025</td>
+                <td>Submitted</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Results -->
+    <div id="sec-results" class="section-panel">
+        <h3>Results</h3>
+        <p>Latest semester snapshot:</p>
+        <table>
+            <thead>
+            <tr>
+                <th>Semester</th>
+                <th>SGPA</th>
+                <th>Backlogs</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Sem 3</td>
+                <td>8.9</td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td>Sem 2</td>
+                <td>8.6</td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td>Sem 1</td>
+                <td>8.4</td>
+                <td>0</td>
+            </tr>
+            </tbody>
+        </table>
+        <p style="margin-top:10px;">For detailed university results you can also check the official examination portal.</p>
+    </div>
+
+    <!-- Timetable -->
+    <div id="sec-timetable" class="section-panel">
+        <h3>Time Table</h3>
+        <p>Example weekday timetable (you can replace with real data later):</p>
+        <table>
+            <thead>
+            <tr>
+                <th>Time</th>
+                <th>Mon</th>
+                <th>Tue</th>
+                <th>Wed</th>
+                <th>Thu</th>
+                <th>Fri</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>9:00 – 10:00</td>
+                <td>Math</td>
+                <td>ML</td>
+                <td>DBMS</td>
+                <td>OS</td>
+                <td>English</td>
+            </tr>
+            <tr>
+                <td>10:00 – 11:00</td>
+                <td>DS</td>
+                <td>Library</td>
+                <td>English</td>
+                <td>ML</td>
+                <td>Python</td>
+            </tr>
+            <tr>
+                <td>11:00 – 12:00</td>
+                <td>Python</td>
+                <td>CN</td>
+                <td>DS</td>
+                <td>Library</td>
+                <td>DBMS</td>
+            </tr>
+            <tr>
+                <td>2:00 – 3:30</td>
+                <td>Lab</td>
+                <td>Sports</td>
+                <td>Project</td>
+                <td>Seminar</td>
+                <td>Sports</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    // show selected section panel, hide others
+    function showSection(id){
+        document.querySelectorAll('.section-panel').forEach(p => {
+            p.classList.remove('active');
+        });
+        const target = document.getElementById(id);
+        if(target){
+            target.classList.add('active');
+            target.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+    }
+</script>
+
+</body>
+</html>
